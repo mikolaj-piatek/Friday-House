@@ -1,0 +1,52 @@
+// Fetch wrapper for the JSON API. Errors carry a Polish, user-facing message.
+
+export class ApiError extends Error {
+  readonly status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+const NETWORK_MESSAGE = 'Brak połączenia z serwerem. Sprawdź sieć lub VPN i spróbuj ponownie.';
+
+async function request<T>(method: string, url: string, body?: unknown): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method,
+      credentials: 'same-origin',
+      headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch {
+    throw new ApiError(0, NETWORK_MESSAGE);
+  }
+  if (res.status === 204) return undefined as T;
+  let data: unknown = null;
+  try {
+    data = await res.json();
+  } catch {
+    // Non-JSON response; handled below.
+  }
+  if (!res.ok) {
+    const msg = data && typeof data === 'object' && 'error' in data && typeof data.error === 'string'
+      ? data.error
+      : 'Coś poszło nie tak. Spróbuj ponownie za chwilę.';
+    throw new ApiError(res.status, msg);
+  }
+  return data as T;
+}
+
+export const http = {
+  get: <T>(url: string) => request<T>('GET', url),
+  post: <T>(url: string, body?: unknown) => request<T>('POST', url, body ?? {}),
+  put: <T>(url: string, body?: unknown) => request<T>('PUT', url, body ?? {}),
+  patch: <T>(url: string, body?: unknown) => request<T>('PATCH', url, body ?? {}),
+  del: <T>(url: string) => request<T>('DELETE', url),
+};
+
+// Base URL of a module's API, matching the server's /api/m/<id>.
+export function moduleUrl(moduleId: string, path = ''): string {
+  return `/api/m/${moduleId}${path}`;
+}

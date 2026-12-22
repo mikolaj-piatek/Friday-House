@@ -1,0 +1,52 @@
+/* The ONLY place for colours, spacing and sizes. Use these variables everywhere. */
+:root {
+  color-scheme: light dark;
+
+  --color-bg: #f6f5f2;
+  --color-surface: #ffffff;
+  --color-text: #1b1d21;
+  --color-text-muted: #55595f;
+  --color-border: #d6d4ce;
+  --color-accent: #1d5fb8;
+  --color-accent-text: #ffffff;
+  --color-danger: #b3261e;
+  --color-warning: #8a5a00;
+  --color-success: #1e6b3a;
+  --color-focus: #1d5fb8;
+
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 1.5rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  --radius: 0.5rem;
+  --touch-target: 44px;
+  --nav-height: 64px;
+  --nav-side-width: 220px;
+  --content-max: 1100px;
+  --breakpoint-wide: 840px; /* informative: media queries cannot read variables */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #15171a;
+    --color-surface: #1f2226;
+    --color-text: #eceae6;
+    --color-text-muted: #a9adb3;
+    --color-border: #3a3e44;
+    --color-accent: #8ab4f8;
+    --color-accent-text: #0f1114;
+    --color-danger: #f2b8b5;
+    --color-warning: #f0c36a;
+    --color-success: #8fd5a6;
+    --color-focus: #8ab4f8;
+  }
+}
