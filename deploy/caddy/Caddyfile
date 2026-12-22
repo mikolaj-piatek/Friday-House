@@ -1,0 +1,8 @@
+# Reverse proxy with HTTPS for the local network. FH_TLS selects the certificate source:
+# cloudflare (Let's Encrypt via DNS-01) or internal (Caddy's own CA).
+{$FH_DOMAIN} {
+	import tls-{$FH_TLS}.caddy
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy app:3000
+}

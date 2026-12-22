@@ -14,18 +14,19 @@ services:
     # No published ports: only the proxy reaches the app.
 
   proxy:
-    image: caddy:2-alpine
+    build: ./deploy/caddy
     restart: unless-stopped
     depends_on:
       app:
         condition: service_healthy
     environment:
       FH_DOMAIN: ${FH_DOMAIN:?set FH_DOMAIN in .env}
+      FH_TLS: ${FH_TLS:-internal}
+      FH_DNS_TOKEN: ${FH_DNS_TOKEN:-}
     ports:
       - "443:443"
       - "80:80"
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
       - caddy-config:/config
 

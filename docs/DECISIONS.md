@@ -70,3 +70,19 @@ Tak jak `contract.ts` w module: same typy, bez importów, frontend używa ich pr
 Odblokowanie następuje wiele razy dziennie i zasłoniłoby ważne wpisy. Dziennik ma logowania hasłem,
 błędne hasła, blokady PIN-u, decyzje o urządzeniach oraz zmiany kont i uprawnień. Ostatnie użycie
 urządzenia widać na liście urządzeń. Próby z nieistniejącym loginem trafiają tylko do logu serwera.
+
+## D16. Odcisk palca jest związany z urządzeniem i nie zastępuje PIN-u
+Jeden klucz WebAuthn na urządzenie, ważny tylko z jego tajnym tokenem, więc kopia klucza z chmury
+(np. pęk kluczy iCloud) nie wystarcza gdzie indziej. 5 błędnych PIN-ów blokuje też odcisk. Włączenie
+wymaga otwartej sesji, bez ponownego PIN-u. Identyfikator użytkownika w kluczu jest losowy: stały
+pozwoliłby drugiemu urządzeniu tej samej osoby nadpisać klucz pierwszego w synchronizowanym pęku.
+
+## D17. Przeglądarkowa część WebAuthn bez biblioteki
+`@simplewebauthn/browser` nie jest na liście zależności. Zamiana base64url i dwa wywołania
+`navigator.credentials` to jeden plik (`web/core/auth/webauthn.ts`). Okno systemowe otwiera się dopiero
+po dotknięciu przycisku, bo Safari wymaga gestu, a okno po każdej blokadzie byłoby uciążliwe.
+
+## D18. Własny obraz Caddy z wtyczką Cloudflare
+DNS-01 wymaga wtyczki dostawcy, której oficjalny obraz nie ma. Wersje Caddy i wtyczki są przypięte
+w `deploy/caddy/Dockerfile`. `FH_TLS` wybiera plik `tls-<nazwa>.caddy`, więc inny dostawca to jeden
+nowy plik i jedna zmieniona linia. Token DNS dostaje tylko kontener `proxy`, nie aplikacja.

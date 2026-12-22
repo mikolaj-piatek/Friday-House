@@ -11,13 +11,14 @@ export type Stage =
   | 'pending' | 'expired' | 'rejected' | 'revoked'
   | 'set-pin' // approved, PIN may be set now
   | 'pin-locked' // no usable PIN: log in with the password again
-  | 'locked' // approved, waiting for the PIN
+  | 'locked' // approved, waiting for the PIN or passkey
   | 'ready';
 
 export type AuthState = {
   stage: Stage;
   idleMinutes: number;
   user?: PublicUser;
+  passkey?: boolean; // 'locked' and 'ready': fingerprint or face unlock is on
   code?: string;
   expiresAt?: string;
 };

@@ -1,0 +1,2 @@
+# Fallback: certificates from Caddy's own CA, which must be installed on every device.
+tls internal

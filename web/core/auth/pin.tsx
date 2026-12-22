@@ -1,9 +1,10 @@
-// Setting a PIN and unlocking with it.
+// Setting a PIN and unlocking with it, or with a fingerprint or face when it is on.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AuthState } from '../../../server/core/auth/contract.ts';
 import { Field, FormError } from '../forms.tsx';
 import { http } from '../http.ts';
 import { useAction } from '../use-load.ts';
+import { unlockWithPasskey, usePasskeySupport } from './webauthn.ts';
 
 const PIN_LENGTH = 6;
 const digits = (s: string) => s.replace(/\D/g, '').slice(0, PIN_LENGTH);
@@ -30,11 +31,21 @@ function PinField({ label, value, onValue, autocomplete }: PinFieldProps) {
 
 type Props = { name: string; onState: (s: AuthState) => void; refresh: () => void };
 
-export function UnlockForm({ name, onState, refresh, onForgot }: Props & { onForgot: () => void }) {
+type UnlockProps = Props & { passkey: boolean; onForgot: () => void };
+
+export function UnlockForm({ name, passkey, onState, refresh, onForgot }: UnlockProps) {
   const [pin, setPin] = useState('');
   const { busy, error, run } = useAction();
   const form = useRef<HTMLFormElement>(null);
-  useEffect(() => form.current?.querySelector('input')?.focus(), []);
+  const showPasskey = usePasskeySupport() === true && passkey;
+  // With a passkey, focusing the PIN would only cover the button with the phone keyboard.
+  useEffect(() => {
+    if (!passkey) form.current?.querySelector('input')?.focus();
+  }, [passkey]);
+
+  async function usePasskey() {
+    if (!(await run(async () => onState(await unlockWithPasskey())))) refresh();
+  }
 
   async function submit(value: string) {
     const ok = await run(async () => onState(await http.post('/api/auth/unlock', { pin: value })));
@@ -51,6 +62,11 @@ export function UnlockForm({ name, onState, refresh, onForgot }: Props & { onFor
       }}
     >
       <h1>Cześć, {name}</h1>
+      {showPasskey && (
+        <button type="button" class="button" disabled={busy} onClick={() => void usePasskey()}>
+          Użyj odcisku palca lub twarzy
+        </button>
+      )}
       <PinField
         label="PIN"
         autocomplete="off"

@@ -1,0 +1,5 @@
+# Let's Encrypt via DNS-01. The public resolver skips the home DNS when checking the TXT record.
+tls {
+	dns cloudflare {env.FH_DNS_TOKEN}
+	resolvers 1.1.1.1
+}

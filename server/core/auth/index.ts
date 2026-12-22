@@ -8,6 +8,8 @@ import type { AuthContext } from './context.ts';
 import type { PublicUser } from './contract.ts';
 import { createCookies } from './cookies.ts';
 import { randomCode } from './crypto.ts';
+import { registerPasskeyRoutes } from './passkey-routes.ts';
+import { siteOf } from './passkeys.ts';
 import { registerAuthRoutes } from './routes.ts';
 import { authenticate } from './sessions.ts';
 import { hasUsers } from './users.ts';
@@ -30,6 +32,7 @@ export function createAuth(opts: AuthOptions): Auth {
   const cookies = createCookies(opts.origin);
   const setupCode = hasUsers(ctx) ? null : randomCode(12);
   registerAuthRoutes({ ctx, cookies, router: opts.router, setupCode, manifests: opts.manifests });
+  registerPasskeyRoutes({ ctx, cookies, router: opts.router, manifests: opts.manifests, site: siteOf(opts.origin) });
   registerAdminRoutes({ ctx, cookies, router: opts.router, manifests: opts.manifests });
 
   return {

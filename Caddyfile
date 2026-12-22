@@ -1,8 +1,0 @@
-# Reverse proxy with HTTPS for the local network.
-# Stage 0: `tls internal` (Caddy's own CA). Stage 2 replaces it with Let's Encrypt via DNS-01.
-{$FH_DOMAIN} {
-	tls internal
-	encode zstd gzip
-	header Strict-Transport-Security "max-age=31536000"
-	reverse_proxy app:3000
-}

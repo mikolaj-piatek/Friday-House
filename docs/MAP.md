@@ -15,6 +15,11 @@ Plik generowany przez `npm run map`. Nie edytuj ręcznie.
 | POST | `/api/auth/lock` | publiczny | Blokada: kończy sesję na serwerze |
 | POST | `/api/auth/touch` | zalogowany | Aktywność użytkownika; przedłuża sesję |
 | GET | `/api/modules` | zalogowany | Moduły dostępne dla zalogowanej osoby |
+| POST | `/api/auth/passkey/options` | zalogowany | Początek włączania odcisku palca lub twarzy |
+| POST | `/api/auth/passkey` | zalogowany | Włączenie odcisku palca lub twarzy na tym urządzeniu |
+| DELETE | `/api/auth/passkey` | zalogowany | Wyłączenie odcisku palca lub twarzy |
+| POST | `/api/auth/unlock/passkey/options` | publiczny | Początek odblokowania odciskiem palca lub twarzą |
+| POST | `/api/auth/unlock/passkey` | publiczny | Odblokowanie odciskiem palca lub twarzą |
 | GET | `/api/admin/devices` | admin | Prośby o dostęp i zaakceptowane urządzenia |
 | POST | `/api/admin/devices/:id/approve` | admin | Akceptacja urządzenia |
 | POST | `/api/admin/devices/:id/reject` | admin | Odrzucenie prośby |
@@ -29,7 +34,7 @@ Plik generowany przez `npm run map`. Nie edytuj ręcznie.
 | PUT | `/api/admin/settings` | admin | Zmiana czasu blokady |
 | GET | `/api/admin/audit` | admin | Dziennik zdarzeń (200 ostatnich) |
 
-Tabele: `core_migrations`, `core_audit`, `core_device`, `core_login_throttle`, `core_permission`, `core_session`, `core_settings`, `core_user`
+Tabele: `core_migrations`, `core_audit`, `core_device`, `core_login_throttle`, `core_passkey`, `core_passkey_challenge`, `core_permission`, `core_session`, `core_settings`, `core_user`
 
 ## Moduły
 

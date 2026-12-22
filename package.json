@@ -20,6 +20,7 @@
     "check": "npm run typecheck && npm run boundaries && npm run map:check && npm test"
   },
   "dependencies": {
+    "@simplewebauthn/server": "14.2.1",
     "preact": "11.3.0"
   },
   "devDependencies": {

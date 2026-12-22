@@ -10,7 +10,7 @@ import { loadConfig } from '../../config.ts';
 import type { ServerModule } from '../../modules.ts';
 import type { AuthState, DeviceList } from '../contract.ts';
 
-const ORIGIN = 'https://dom.test';
+export const ORIGIN = 'https://dom.test';
 export const PASSWORD = 'bardzo-dobre-haslo';
 export const PIN = '482913';
 
