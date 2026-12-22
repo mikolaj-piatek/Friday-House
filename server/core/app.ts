@@ -4,25 +4,36 @@ import type { Server } from 'node:http';
 import type { Config } from './config.ts';
 import { openDb, type Db } from './db.ts';
 import { migrate } from './migrations.ts';
-import { createRouter } from './router.ts';
+import { createRouter, type Router } from './router.ts';
 import { createEventBus } from './events.ts';
 import { registerModules, type ServerModule } from './modules.ts';
 import { createHttpServer } from './http.ts';
-import { authorize } from './permissions.ts';
+import { createAuth } from './auth/index.ts';
 
-export type App = { db: Db; server: Server; close(): Promise<void> };
+export type App = {
+  db: Db;
+  server: Server;
+  router: Router;
+  // One-time code for creating the first admin; null when users already exist.
+  setupCode: string | null;
+  close(): Promise<void>;
+};
 
-export function createApp(config: Config, modules: readonly ServerModule[]): App {
+// `now` is replaced by tests that need to move the clock.
+export function createApp(config: Config, modules: readonly ServerModule[], now: () => number = Date.now): App {
   const db = openDb(config.dbFile);
   try {
     migrate(db, 'core', fileURLToPath(new URL('./migrations/', import.meta.url)));
     const router = createRouter();
     const bus = createEventBus();
+    const auth = createAuth({ db, now, router, origin: config.origin, manifests: modules.map((m) => m.manifest) });
     registerModules(modules, { db, bus, router });
-    const server = createHttpServer({ router, origin: config.origin, webDir: config.webDir, authorize });
+    const server = createHttpServer({ router, origin: config.origin, webDir: config.webDir, authorize: auth.authorize });
     return {
       db,
       server,
+      router,
+      setupCode: auth.setupCode,
       close: () =>
         new Promise<void>((resolve) => {
           server.close(() => {

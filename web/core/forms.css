@@ -1,0 +1,131 @@
+/* Forms, lists of cards and the sign-in screens. Values come from theme.css only. */
+.field {
+  display: grid;
+  gap: var(--space-1);
+  max-width: var(--auth-max);
+  margin-bottom: var(--space-4);
+}
+.field label {
+  font-weight: 600;
+}
+.field input,
+.field select {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-text-muted);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.hint {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+.form-error {
+  margin: 0;
+  color: var(--color-danger);
+}
+.form-error:not(:empty) {
+  margin-bottom: var(--space-4);
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.button-plain {
+  background: transparent;
+  color: var(--color-accent);
+}
+.button-danger {
+  background: transparent;
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.auth {
+  max-width: var(--auth-max);
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-4);
+}
+.auth .button {
+  width: 100%;
+  margin-bottom: var(--space-3);
+}
+.code {
+  margin: var(--space-4) 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-code);
+  font-weight: 700;
+  letter-spacing: 0.15em;
+}
+.card .code {
+  margin: var(--space-2) 0;
+  text-align: left;
+  font-size: var(--font-size-xl);
+}
+.field .pin {
+  text-align: center;
+  font-size: var(--font-size-xl);
+  letter-spacing: 0.4em;
+}
+
+.cards {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  list-style: none;
+}
+.card {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+.card h3 {
+  margin: 0;
+}
+.card p {
+  margin: var(--space-1) 0 var(--space-3);
+  overflow-wrap: anywhere;
+}
+.card summary {
+  min-height: var(--touch-target);
+  padding: var(--space-2) 0;
+  cursor: pointer;
+}
+.card form {
+  margin-bottom: var(--space-6);
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+.tabs a {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  color: var(--color-accent);
+}
+.tabs a[aria-current='page'] {
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 2px solid var(--color-accent);
+}
+
+@media (min-width: 840px) {
+  .cards {
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  }
+}

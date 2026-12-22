@@ -1,8 +1,9 @@
 // HTTP entry: security headers, /healthz, JSON API with limits, static PWA.
 import { createServer, type IncomingMessage, type ServerResponse, type Server } from 'node:http';
-import { HttpError, METHODS, type Method, type Router, type Guard, type RequestContext } from './router.ts';
+import { HttpError, METHODS, Reply, type Method, type Router, type Guard, type RequestContext } from './router.ts';
 import { serveStatic } from './static.ts';
 import { log } from './log.ts';
+import type { PublicUser } from './auth/contract.ts';
 
 export const MAX_BODY_BYTES = 64 * 1024;
 
@@ -10,8 +11,8 @@ export type HttpOptions = {
   router: Router;
   origin: string;
   webDir: string;
-  // Decides whether a guarded route may run. Implemented by the auth core.
-  authorize: (guard: Guard, req: IncomingMessage) => boolean;
+  // Returns the signed-in user (null on public routes) or throws HttpError 401/403.
+  authorize: (guard: Guard, headers: IncomingMessage['headers']) => PublicUser | null;
 };
 
 const CSP = [
@@ -83,7 +84,7 @@ async function handleApi(opts: HttpOptions, req: IncomingMessage, res: ServerRes
   const found = opts.router.match(method, url.pathname);
   if (found === null) throw new HttpError(404, 'Nie znaleziono. Sprawdź adres lub odśwież aplikację.');
   if (found === 'method') throw new HttpError(405, 'Niedozwolona operacja.');
-  if (!opts.authorize(found.guard, req)) throw new HttpError(401, 'Zaloguj się, aby kontynuować.');
+  const user = opts.authorize(found.guard, req.headers);
   const body = method === 'GET' ? undefined : await readJsonBody(req);
   const ctx: RequestContext = {
     method: method as Method,
@@ -92,8 +93,13 @@ async function handleApi(opts: HttpOptions, req: IncomingMessage, res: ServerRes
     query: url.searchParams,
     body,
     headers: req.headers,
+    user,
   };
-  const result = await found.handler(ctx);
+  let result = await found.handler(ctx);
+  if (result instanceof Reply) {
+    if (result.cookies.length > 0) res.setHeader('Set-Cookie', result.cookies);
+    result = result.data;
+  }
   if (result === undefined) {
     res.writeHead(204, { 'Cache-Control': 'no-store' }).end();
     return;

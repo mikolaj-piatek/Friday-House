@@ -6,5 +6,6 @@ export type { EventBus, EventHandler } from './events.ts';
 export type { Method, Handler, RequestContext } from './router.ts';
 export type { ModuleManifest, ModuleContext, ServerModule, RouteSpec, EventSpec, RouteLevel } from './modules.ts';
 export type { PermissionLevel } from './permissions.ts';
+export type { PublicUser } from './auth/contract.ts';
 export { HttpError } from './router.ts';
 export { log } from './log.ts';

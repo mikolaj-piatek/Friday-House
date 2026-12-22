@@ -17,7 +17,9 @@ npm run build
 FH_ORIGIN=http://localhost:3000 npm start
 ```
 
-Tryb deweloperski: `npm run dev:server` i w drugim terminalu `npm run dev:web`.
+Tryb deweloperski: `FH_ORIGIN=http://localhost:5173 npm run dev:server` i w drugim terminalu
+`npm run dev:web` (adres musi być zgodny z tym w przeglądarce, inaczej zapisy są odrzucane).
+Ciasteczka są `Secure`, więc bez HTTPS logowanie działa tylko pod `localhost`.
 
 ## Docker Compose
 
@@ -27,6 +29,26 @@ Tryb deweloperski: `npm run dev:server` i w drugim terminalu `npm run dev:web`.
 
 Dane aplikacji są w wolumenie `fh-data` (plik bazy SQLite). Kontener działa jako użytkownik
 bez uprawnień roota. Port 443 wystawia tylko Caddy.
+
+## Pierwszy administrator
+
+1. Przy pustej bazie serwer wypisuje w logu jednorazowy `setupCode`
+   (`docker compose logs app`). Po każdym restarcie kod jest nowy.
+2. Otwórz aplikację, wpisz kod i utwórz konto. To urządzenie jest zaakceptowane od razu.
+
+## Komendy ratunkowe
+
+Uruchamiaj na serwerze, aplikacja może w tym czasie działać:
+
+```
+docker compose exec app node server/admin.ts approve-device <kod>
+docker compose exec app node server/admin.ts reset-password <login>
+```
+
+- `approve-device`: akceptuje urządzenie, które pokazuje ten kod (np. nowy telefon jedynego admina).
+- `reset-password`: wypisuje nowe, losowe hasło i kończy sesje tej osoby.
+
+Bez Dockera: `npm run admin -- <komenda>` z tym samym `FH_DATA_DIR` co serwer.
 
 ## Zmienne środowiskowe
 

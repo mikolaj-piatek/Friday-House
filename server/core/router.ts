@@ -1,4 +1,5 @@
 // Tiny path router: exact segments and ":name" parameters, nothing else.
+import type { PublicUser } from './auth/contract.ts';
 
 export type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 export const METHODS: readonly Method[] = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
@@ -10,14 +11,28 @@ export type RequestContext = {
   query: URLSearchParams;
   body: unknown;
   headers: Record<string, string | string[] | undefined>;
+  // Signed-in user; null only on public core routes.
+  user: PublicUser | null;
 };
 
 export type Handler = (req: RequestContext) => unknown | Promise<unknown>;
 
-// Who may call the route. 'public' is reserved for core routes (e.g. login).
-export type Guard = { kind: 'public' } | { kind: 'module'; moduleId: string; level: 'read' | 'write' };
+// A core handler returns this to set cookies next to the JSON answer. Not available to modules.
+export class Reply {
+  readonly data: unknown;
+  readonly cookies: string[];
+  constructor(data: unknown, cookies: string[]) {
+    this.data = data;
+    this.cookies = cookies;
+  }
+}
 
-type Route = { method: Method; segments: string[]; handler: Handler; guard: Guard };
+// Who may call the route. 'public', 'user' (any signed-in user) and 'admin' are for core routes.
+export type Guard =
+  | { kind: 'public' | 'user' | 'admin' }
+  | { kind: 'module'; moduleId: string; level: 'read' | 'write' };
+
+type Route = { method: Method; segments: string[]; handler: Handler; guard: Guard; summary: string };
 
 export type Match = { handler: Handler; guard: Guard; params: Record<string, string> };
 
@@ -37,7 +52,7 @@ function split(path: string): string[] {
 export function createRouter() {
   const routes: Route[] = [];
 
-  function add(method: Method, path: string, handler: Handler, guard: Guard): void {
+  function add(method: Method, path: string, handler: Handler, guard: Guard, summary = ''): void {
     if (!path.startsWith('/')) throw new Error(`Route path must start with "/": ${path}`);
     const segments = split(path);
     const clash = routes.find(
@@ -45,7 +60,7 @@ export function createRouter() {
         r.segments.every((s, i) => s === segments[i] || (s.startsWith(':') && segments[i]!.startsWith(':'))),
     );
     if (clash) throw new Error(`Duplicate route ${method} ${path}`);
-    routes.push({ method, segments, handler, guard });
+    routes.push({ method, segments, handler, guard, summary });
   }
 
   // Returns null when no path matches, 'method' when the path exists with another method.
@@ -75,8 +90,8 @@ export function createRouter() {
     return pathMatched ? 'method' : null;
   }
 
-  function list(): { method: Method; path: string; guard: Guard }[] {
-    return routes.map((r) => ({ method: r.method, path: '/' + r.segments.join('/'), guard: r.guard }));
+  function list(): { method: Method; path: string; guard: Guard; summary: string }[] {
+    return routes.map((r) => ({ method: r.method, path: '/' + r.segments.join('/'), guard: r.guard, summary: r.summary }));
   }
 
   return { add, match, list };

@@ -65,6 +65,7 @@ Wersje przypięte dokładnie (`npm install --save-exact`).
 | `npm run check` | typy + granice + aktualność `MAP.md` + testy; musi przechodzić przed commitem |
 | `npm run map` | odświeża `docs/MAP.md` z manifestów |
 | `npm run dev:server` / `npm run dev:web` | serwer na :3000 / Vite z proxy do serwera |
+| `npm run admin -- <komenda>` | ratunek na serwerze: `approve-device <kod>`, `reset-password <login>` |
 | `npm run build` / `npm start` | buduje PWA do `dist/web` / uruchamia serwer |
 
 ## Sposób pracy
