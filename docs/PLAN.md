@@ -38,7 +38,9 @@ ten plik zaktualizowany, commit, krótkie podsumowanie i stop. Szczegóły w `do
 
 ## Do sprawdzenia przez użytkownika (etap 0)
 
-- `docker compose up --build` (Docker nie był dostępny w środowisku, w którym powstał etap 0).
+- `docker compose up --build` sprawdzone lokalnie (`FH_DOMAIN=localhost`): aplikacja `healthy`,
+  HTTPS przez Caddy, przekierowanie z HTTP, port 3000 niewystawiony, użytkownik `node`,
+  system plików tylko do odczytu poza `/data`. Na docelowym serwerze sprawdzić z prawdziwą domeną.
 - Instalacja PWA na telefonie wymaga HTTPS i domeny (etap 2).
 
 ## Później

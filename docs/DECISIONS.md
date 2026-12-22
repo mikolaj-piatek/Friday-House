@@ -38,3 +38,8 @@ z prefiksem `core_` ani innego modułu. Pełny parser SQL byłby przesadą.
 ## D8. Testy w `node --test` z wzorcami ścieżek
 `npm test` uruchamia `server/**/*.test.ts`, `modules/**/*.test.ts`, `scripts/**/*.test.ts`.
 Testy rdzenia w `server/core/test/`, modułu w `modules/<id>/test/`.
+
+## D9. Bez `no-new-privileges` w compose
+Docker instalowany ze snapa (AppArmor) blokuje wtedy start kontenera (`exec ... operation not permitted`).
+Ochronę dają: użytkownik `node` zamiast roota, `cap_drop: ALL` i `read_only`. Przy Dockerze z oficjalnego
+repozytorium apt opcję można przywrócić w `docker-compose.yml`.
