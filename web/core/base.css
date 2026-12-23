@@ -138,3 +138,22 @@ textarea {
   color: var(--color-accent-text);
   cursor: pointer;
 }
+
+.notice {
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-warning);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+.notice p {
+  margin: 0 0 var(--space-3);
+}
+.notice p:last-child {
+  margin-bottom: 0;
+}
+.offline {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-4);
+}

@@ -35,8 +35,9 @@ Tabele: `core_user`, `core_permission`, `core_device`, `core_session`, `core_log
 - Wyzwanie WebAuthn jest jednorazowe: kasuj je przed sprawdzeniem odpowiedzi.
 - `scrypt` jest asynchroniczny. Próbę licz przed nim, a po nim sprawdź stan w bazie jeszcze raz
   (urządzenie mogło zostać odebrane, hasło zmienione).
-- Każda trasa ze strażnikiem przedłuża sesję. Odpytywanie w tle musi używać `GET /api/auth/state`
-  (nie przedłuża), inaczej blokada po bezczynności nie zadziała.
+- Każda trasa ze strażnikiem przedłuża sesję, chyba że żądanie ma nagłówek `X-Background`
+  (`{ background: true }` w `http`) albo strażnik ma `passive`. Wszystko, co aplikacja robi sama, musi
+  z tego korzystać, inaczej blokada po bezczynności nie zadziała. Strumień SSE: `../live.ts`.
 - 401 oznacza tylko „brak sesji” i odświeża ekran logowania. Błędne hasło lub PIN to 403.
 - Ciasteczka ustawia tylko rdzeń, zwracając `Reply` z `router.ts`.
 - Zmiana hasła usuwa sesje i niedokończone logowania tej osoby.

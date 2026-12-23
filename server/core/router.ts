@@ -1,4 +1,5 @@
 // Tiny path router: exact segments and ":name" parameters, nothing else.
+import type { ServerResponse } from 'node:http';
 import type { PublicUser } from './auth/contract.ts';
 
 export type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
@@ -27,9 +28,17 @@ export class Reply {
   }
 }
 
+// A core handler returns this to keep the connection open and write to it. Not available to modules.
+export class Stream {
+  readonly open: (res: ServerResponse) => void;
+  constructor(open: (res: ServerResponse) => void) {
+    this.open = open;
+  }
+}
+
 // Who may call the route. 'public', 'user' (any signed-in user) and 'admin' are for core routes.
 export type Guard =
-  | { kind: 'public' | 'user' | 'admin' }
+  | { kind: 'public' | 'user' | 'admin'; passive?: boolean } // passive: does not extend the session
   | { kind: 'module'; moduleId: string; level: 'read' | 'write' };
 
 type Route = { method: Method; segments: string[]; handler: Handler; guard: Guard; summary: string };

@@ -53,6 +53,13 @@ test('rule 1: importing another module fails', () => {
   assert.deepEqual(rules(checkBoundaries(root)), ['1:modules/alpha/server.ts']);
 });
 
+test('rule 1: only module tests may import the core test API', () => {
+  const src = "import { startWorld } from '../../../server/core/test/api.ts';\n";
+  assert.deepEqual(checkBoundaries(fixture({ 'modules/alpha/test/a.test.ts': src })), []);
+  const root = fixture({ 'modules/alpha/web/a.ts': src });
+  assert.deepEqual(rules(checkBoundaries(root)), ['1:modules/alpha/web/a.ts']);
+});
+
 test('rule 1: importing a non-public core file fails', () => {
   const root = fixture({
     'modules/alpha/server.ts': "import { openDb } from '../../server/core/db.ts';\n",

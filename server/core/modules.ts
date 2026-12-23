@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import type { Db } from './db.ts';
 import type { EventBus } from './events.ts';
 import { scopedEvents } from './events.ts';
+import type { Live } from './live.ts';
 import { migrate } from './migrations.ts';
 import { METHODS, type Handler, type Method, type Router } from './router.ts';
 
@@ -24,6 +25,8 @@ export type ModuleManifest = {
 export type ModuleContext = {
   db: Db;
   events: EventBus;
+  now(): number; // milliseconds; use it instead of Date.now(), tests move this clock
+  changed(): void; // tells open apps to load this module's data again; call after the transaction
   route(method: Method, path: string, handler: Handler): void;
 };
 
@@ -63,7 +66,9 @@ export function validateManifest(m: ModuleManifest): void {
   }
 }
 
-export function registerModules(list: readonly ServerModule[], deps: { db: Db; bus: EventBus; router: Router }): void {
+export type ModuleDeps = { db: Db; bus: EventBus; router: Router; live: Pick<Live, 'changed'>; now: () => number };
+
+export function registerModules(list: readonly ServerModule[], deps: ModuleDeps): void {
   const ids = new Set<string>();
   for (const mod of list) {
     const m = mod.manifest;
@@ -76,6 +81,8 @@ export function registerModules(list: readonly ServerModule[], deps: { db: Db; b
     const ctx: ModuleContext = {
       db: deps.db,
       events: scopedEvents(deps.bus, m.id, m.events.emits.map((e) => e.name), m.events.listens),
+      now: deps.now,
+      changed: () => deps.live.changed(m.id),
       route(method, path, handler) {
         const spec = m.routes.find((r) => r.method === method && r.path === path);
         if (!spec) throw new Error(`Module ${m.id}: route ${method} ${path} is not declared in manifest`);

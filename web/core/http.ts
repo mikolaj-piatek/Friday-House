@@ -16,13 +16,23 @@ export function setUnauthorizedHandler(handler: () => void): void {
 
 const NETWORK_MESSAGE = 'Brak połączenia z serwerem. Sprawdź sieć lub VPN i spróbuj ponownie.';
 
-async function request<T>(method: string, url: string, body?: unknown): Promise<T> {
+// Away from home the server's address may not answer at all, so never wait for long.
+const TIMEOUT_MS = 8_000;
+
+// background: sent by the app itself, not by a tap; does not keep an idle session alive.
+type Options = { background?: boolean; timeoutMs?: number };
+
+async function request<T>(method: string, url: string, body?: unknown, options: Options = {}): Promise<T> {
   let res: Response;
   try {
     res = await fetch(url, {
       method,
       credentials: 'same-origin',
-      headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
+      headers: {
+        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+        ...(options.background ? { 'X-Background': '1' } : {}),
+      },
+      signal: AbortSignal.timeout(options.timeoutMs ?? TIMEOUT_MS),
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
@@ -46,8 +56,8 @@ async function request<T>(method: string, url: string, body?: unknown): Promise<
 }
 
 export const http = {
-  get: <T>(url: string) => request<T>('GET', url),
-  post: <T>(url: string, body?: unknown) => request<T>('POST', url, body ?? {}),
+  get: <T>(url: string, options?: Options) => request<T>('GET', url, undefined, options),
+  post: <T>(url: string, body?: unknown, options?: Options) => request<T>('POST', url, body ?? {}, options),
   put: <T>(url: string, body?: unknown) => request<T>('PUT', url, body ?? {}),
   patch: <T>(url: string, body?: unknown) => request<T>('PATCH', url, body ?? {}),
   del: <T>(url: string) => request<T>('DELETE', url),

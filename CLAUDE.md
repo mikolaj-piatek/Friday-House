@@ -25,6 +25,7 @@ po konkretnej nazwie. Jeśli mimo to trzeba było czytać inny moduł, popraw do
 ## Reguły architektury (pilnuje `npm run check`)
 
 1. Moduł importuje tylko własne pliki, `server/core/api.ts` i `web/core/api.ts`. Nigdy inny moduł.
+   Testy modułu dodatkowo `server/core/test/api.ts`.
 2. Moduły rozmawiają przez zdarzenia (`events.emit`, `events.on`) albo usługi rdzenia.
    Zdarzenia i ich dane są opisane w manifeście nadawcy (nazwa zaczyna się od `<id>.`).
 3. Tabele mają prefiks modułu (`vehicles_car`). Moduł nie czyta cudzych tabel. Rdzeń: `core_`.

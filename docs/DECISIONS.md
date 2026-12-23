@@ -97,3 +97,23 @@ w domu. Domena zostaje ta sama, więc PIN-y i odciski palców przetrwają zmian�
 Bez domeny, serwera i certyfikatu. Przeglądarki traktują `http://localhost` jak bezpieczny adres, więc
 działają tam ciasteczka `Secure`, WebAuthn i service worker. Telefon z Androidem dostaje `localhost`
 przez USB (`adb reverse`). iPhone i certyfikat czekają na wdrożenie; nie blokują kolejnych etapów.
+
+## D21. Jeden strumień SSE z samymi sygnałami
+`GET /api/live` mówi tylko „moduł X się zmienił”, a przeglądarka pobiera dane zwykłą trasą modułu, więc
+uprawnienia sprawdza jedno miejsce. Sesja i uprawnienia są sprawdzane przed każdym sygnałem i co 15 s.
+Strumień i żądania z nagłówkiem `X-Background` nie przedłużają sesji.
+
+## D22. Zakupy: ostatnia zmiana wygrywa osobno dla treści, odhaczenia i usunięcia
+„Ostatnia zmiana pozycji” ze specyfikacji liczona dla całej pozycji gubiłaby odhaczenie, gdy ktoś inny
+poprawił ilość. Trzy czasy w wierszu dają wynik niezależny od kolejności wysyłania. Czas nadaje urządzenie
+według zegara serwera, a przyszły czas jest obcinany. Dwie osoby dodające „Mleko” dadzą dwie pozycje:
+bez duplikatów oznacza, że powtórzona operacja nic nie zmienia (UUID z przeglądarki).
+
+## D23. Co zostaje na urządzeniu bez zasięgu
+Kolejka niewysłanych zmian zawsze (inaczej by zginęły), ale bez PIN-u nie jest pokazywana. Kopia list tylko
+za zgodą, na jednym urządzeniu; widać ją i można ją zmieniać dopiero, gdy serwer nie odpowiada. Znika po
+wyłączeniu, odebraniu dostępu (przy pierwszym połączeniu) i zalogowaniu innej osoby. Wysyłka wymaga odblokowania.
+
+## D24. Testy modułów na prawdziwym serwerze
+Testy w `modules/<id>/test/` mogą importować `server/core/test/api.ts` (`startWorld`). Dzięki temu sprawdzają
+prawdziwe trasy, uprawnienia i zegar, bez atrap rdzenia i bez dostępu do reszty jego plików.

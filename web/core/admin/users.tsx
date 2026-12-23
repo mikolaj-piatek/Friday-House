@@ -1,27 +1,13 @@
 // Household members: accounts, roles, passwords and module permissions.
-import { useId, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import type { Level, Role, UserInfo, UserList } from '../../../server/core/auth/contract.ts';
 import { ErrorState, Loading } from '../components.tsx';
-import { Field, FormError } from '../forms.tsx';
+import { Field, FormError, Select } from '../forms.tsx';
 import { http } from '../http.ts';
 import { useAction, useLoad } from '../use-load.ts';
 
 const LEVEL_NAMES: Record<Level, string> = { none: 'Brak dostępu', read: 'Odczyt', write: 'Odczyt i zapis' };
 const ROLE_NAMES: Record<Role, string> = { member: 'Domownik', admin: 'Administrator' };
-
-type SelectProps<T extends string> = { label: string; value: T; options: readonly T[]; names: Record<T, string>; onValue: (v: T) => void; disabled?: boolean };
-
-function Select<T extends string>({ label, value, options, names, onValue, disabled }: SelectProps<T>) {
-  const id = useId();
-  return (
-    <div class="field">
-      <label for={id}>{label}</label>
-      <select id={id} value={value} disabled={disabled} onChange={(e) => onValue(e.currentTarget.value as T)}>
-        {options.map((o) => <option key={o} value={o}>{names[o]}</option>)}
-      </select>
-    </div>
-  );
-}
 
 export function UsersScreen() {
   const { data, error, reload } = useLoad<UserList>('/api/admin/users');

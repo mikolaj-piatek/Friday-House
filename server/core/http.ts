@@ -1,6 +1,6 @@
 // HTTP entry: security headers, /healthz, JSON API with limits, static PWA.
 import { createServer, type IncomingMessage, type ServerResponse, type Server } from 'node:http';
-import { HttpError, METHODS, Reply, type Method, type Router, type Guard, type RequestContext } from './router.ts';
+import { HttpError, METHODS, Reply, Stream, type Method, type Router, type Guard, type RequestContext } from './router.ts';
 import { serveStatic } from './static.ts';
 import { log } from './log.ts';
 import type { PublicUser } from './auth/contract.ts';
@@ -96,6 +96,10 @@ async function handleApi(opts: HttpOptions, req: IncomingMessage, res: ServerRes
     user,
   };
   let result = await found.handler(ctx);
+  if (result instanceof Stream) {
+    result.open(res);
+    return;
+  }
   if (result instanceof Reply) {
     if (result.cookies.length > 0) res.setHeader('Set-Cookie', result.cookies);
     result = result.data;

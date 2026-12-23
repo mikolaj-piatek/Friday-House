@@ -1,5 +1,6 @@
 // App shell: navigation (bottom on phones, side on wide screens) and module screens.
-import type { ModuleInfo } from '../../server/core/auth/contract.ts';
+import { useEffect } from 'preact/hooks';
+import type { ModuleInfo, PublicUser } from '../../server/core/auth/contract.ts';
 import { AdminScreen, isAdminPath } from './admin/index.tsx';
 import { DeviceScreen } from './auth/device.tsx';
 import type { Session } from './auth/gate.tsx';
@@ -44,7 +45,8 @@ function NotFound() {
   );
 }
 
-function Content({ path, modules, isAdmin }: { path: string; modules: ModuleInfo[]; isAdmin: boolean }) {
+function Content({ path, modules, user }: { path: string; modules: ModuleInfo[]; user: PublicUser }) {
+  const isAdmin = user.role === 'admin';
   if (path === '/') return <Dashboard modules={modules} />;
   if (path === '/device') return <DeviceScreen />;
   if (isAdmin && isAdminPath(path)) return <AdminScreen path={path} />;
@@ -52,13 +54,18 @@ function Content({ path, modules, isAdmin }: { path: string; modules: ModuleInfo
   const info = m ? modules.find((x) => x.id === m[1]) : undefined;
   const mod = info ? webModules.find((w) => w.id === info.id) : undefined;
   if (!m || !info || !mod) return <NotFound />;
-  return <mod.Screen path={m[2] ?? '/'} level={info.level} />;
+  return <mod.Screen path={m[2] ?? '/'} level={info.level} user={user} />;
 }
 
 export function App({ session }: { session: Session }) {
   const path = usePath();
   const isAdmin = session.user.role === 'admin';
   const { data: modules, error, reload } = useLoad<ModuleInfo[]>('/api/modules');
+  useEffect(() => {
+    const stops = (modules ?? []).map((m) =>
+      webModules.find((w) => w.id === m.id)?.start?.({ user: session.user, level: m.level }));
+    return () => stops.forEach((stop) => stop?.());
+  }, [modules]);
   return (
     <div class="shell">
       <a class="skip-link" href="#main">
@@ -88,7 +95,7 @@ export function App({ session }: { session: Session }) {
       <main id="main" class="shell-main" tabIndex={-1}>
         {error && !modules && <ErrorState message={error} onRetry={reload} />}
         {!error && !modules && <Loading />}
-        {modules && <Content path={path} modules={modules} isAdmin={isAdmin} />}
+        {modules && <Content path={path} modules={modules} user={session.user} />}
       </main>
     </div>
   );

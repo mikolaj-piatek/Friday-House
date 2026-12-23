@@ -7,8 +7,8 @@ ten plik zaktualizowany, commit, krótkie podsumowanie i stop. Szczegóły w `do
 |---|---|---|---|
 | 0 | Szkielet, `CLAUDE.md`, dokumenty, skrypty kontrolne, baza z migracjami, pusta PWA, Docker | `npm run check` przechodzi, a celowe złamanie granicy modułu je przerywa | zrobiony |
 | 1 | Użytkownicy, urządzenia, akceptacja admina, PIN, blokada, uprawnienia, komendy ratunkowe | Testy pokrywają odrzucone, wygasłe i odebrane urządzenie, blokadę PIN-u i każdy poziom uprawnień | zrobiony |
-| 2 | WebAuthn, HTTPS, `DEPLOY.md` | Odcisk palca sprawdzony na prawdziwym telefonie przez użytkownika | kod gotowy, czeka na test na telefonie |
-| 3 | `shopping` z trybem offline, potem `ADD_MODULE.md` na jego podstawie | Zmiany z dwóch urządzeń offline łączą się bez duplikatów | do zrobienia |
+| 2 | WebAuthn, HTTPS, `DEPLOY.md` | Odcisk palca sprawdzony na prawdziwym telefonie przez użytkownika | zrobiony |
+| 3 | `shopping` z trybem offline, potem `ADD_MODULE.md` na jego podstawie | Zmiany z dwóch urządzeń offline łączą się bez duplikatów | zrobiony |
 | 4 | Przypomnienia, `vehicles`, `insurance`, `inspections` | Test z podstawionym zegarem potwierdza terminy, brak powtórek i nadrabianie po przerwie | do zrobienia |
 | 5 | Połączenie z Home Assistant, `smarthome`, powiadomienia na telefon | Zerwane połączenie wraca samo, a encja spoza listy nie wychodzi z serwera | do zrobienia |
 | 6 | `budget` ze źródłem ręcznym i `ha-entity` | Ta sama faktura nie powstaje dwa razy | do zrobienia |
@@ -41,12 +41,21 @@ ten plik zaktualizowany, commit, krótkie podsumowanie i stop. Szczegóły w `do
   „To urządzenie”), przycisk na ekranie blokady.
 - HTTPS: `deploy/caddy/` (własny obraz Caddy z DNS-01 dla Cloudflare albo własny urząd), `docs/DEPLOY.md`.
 
+## Etap 3: co powstało
+
+- Moduł `modules/shopping/` (wzór dla następnych): listy, pozycje, podpowiedzi, kolejka zmian w IndexedDB,
+  podgląd bez zasięgu i bez PIN-u za zgodą użytkownika. Jedna trasa zapisu: `POST /sync`.
+- Serwer: `server/core/live.ts` (`GET /api/live`, SSE z samymi sygnałami), żądania w tle nieprzedłużające sesji,
+  `ctx.now()` i `ctx.changed()` dla modułów, `server/core/test/api.ts` dla testów modułów.
+- Frontend: `web/core/live.ts`, `web/core/auth/offline.tsx`, limit czasu żądań, `start` i `offline` w `WebModule`,
+  service worker zapisuje całą powłokę i otwiera ją, gdy serwer milczy.
+
 ## Wskazówki dla następnych etapów
 
-- Etap 3: walidatory z `server/core/validate.ts` nie są jeszcze w `server/core/api.ts`; wyeksportuj
-  te, których potrzebuje moduł. Zmiany na żywo (SSE) nie mogą same przedłużać sesji i muszą się
-  zamknąć po blokadzie lub odebraniu dostępu.
-- Etap 3: `docs/ADD_MODULE.md` jest szkicem; przepisz go na podstawie `modules/shopping/`.
+- Etap 4: moduły mają już zegar (`ctx.now()`) i `startWorld` z `advance()` do testów. `intBetween` i `idParam`
+  z `server/core/validate.ts` nie są jeszcze w `server/core/api.ts`; wyeksportuj je, gdy będą potrzebne.
+- Etap 5: stan encji na żywo może użyć `ctx.changed()` i `onLive` (D21); strumień jest już gotowy.
+- Etap 7: `shopping` nie ma kafelka na pulpit (`Tile`).
 - Etap 7: kopie zapasowe (`VACUUM INTO` przez `server/core/db.ts`).
 - Etap 8: dziś serwer nie zna adresu klienta (`http.ts`), a opóźnienie hasła działa na login (D12), więc
   z internetu każdy mógłby blokować czyjeś logowanie. Potrzebne: adres klienta od zaufanego proxy,
@@ -74,7 +83,16 @@ czytnikiem. Zostało:
 - Dopiero przy wdrożeniu na serwer: budowa obrazu `proxy`, `caddy validate` i certyfikat Let's Encrypt (nieuruchamiane; kroki w `docs/DEPLOY.md`).
 - Na prawdziwym telefonie (Android już przez USB): włączenie odcisku palca lub twarzy, odblokowanie, anulowanie okna
   systemowego i powrót do PIN-u, a po wdrożeniu także działanie z ekranu głównego.
-- Po udanym teście zmień stan etapu 2 na „zrobiony”.
+
+## Do sprawdzenia przez użytkownika (etap 3)
+
+Sprawdzone automatycznie: testy z dwoma urządzeniami i pełny przepływ w Chrome (dwie osoby, wyłączony
+i milczący serwer, start bez połączenia, odebranie dostępu). Zostało:
+
+- Na telefonie z Androidem (USB, `docs/DEPLOY.md`): dodawanie z klawiatury, podpowiedzi, odhaczanie kciukiem,
+  odłączenie kabla w trakcie i powrót.
+- Po wdrożeniu: zmiany na żywo przez Caddy (`docker compose`), wyjście z zasięgu Wi-Fi z włączonym podglądem
+  bez PIN-u, iPhone.
 
 ## Później
 
@@ -82,3 +100,4 @@ czytnikiem. Zostało:
 
 - Zmiana własnego hasła przez domownika (teraz ustawia je administrator).
 - Licznik oczekujących próśb przy „Administracja”.
+- Zakupy: łączenie takich samych produktów dodanych przez dwie osoby, usuwanie podpowiedzi.

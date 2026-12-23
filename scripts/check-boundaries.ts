@@ -19,6 +19,7 @@ const CODE_EXT = new Set(['.ts', '.tsx', '.js', '.mjs', '.css', '.sql', '.html']
 const SOURCE_DIRS = ['server', 'web', 'modules', 'scripts'];
 const APP_DIRS = ['server', 'web', 'modules'];
 const CORE_APIS = ['server/core/api.ts', 'web/core/api.ts'];
+const TEST_API = 'server/core/test/api.ts'; // only for modules/<id>/test/
 const REQUIRED_MODULE_FILES = ['CLAUDE.md', 'manifest.ts', 'contract.ts', 'server.ts'];
 
 function rel(root: string, file: string): string {
@@ -113,7 +114,8 @@ export function checkBoundaries(root: string): Violation[] {
         for (const spec of importSpecifiers(src)) {
           if (spec.startsWith('.')) {
             const target = rel(root, path.resolve(path.dirname(file), spec));
-            if (!target.startsWith(`modules/${id}/`) && !CORE_APIS.includes(target)) {
+            const testApi = target === TEST_API && r.startsWith(`modules/${id}/test/`);
+            if (!target.startsWith(`modules/${id}/`) && !CORE_APIS.includes(target) && !testApi) {
               out.push({ file: r, rule: '1', message: `imports ${spec}; allowed: own files, server/core/api.ts, web/core/api.ts` });
             }
           } else if (spec.startsWith('/')) {
