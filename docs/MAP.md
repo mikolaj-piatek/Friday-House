@@ -33,12 +33,22 @@ Plik generowany przez `npm run map`. Nie edytuj ręcznie.
 | GET | `/api/admin/settings` | admin | Ustawienia blokady |
 | PUT | `/api/admin/settings` | admin | Zmiana czasu blokady |
 | GET | `/api/admin/audit` | admin | Dziennik zdarzeń (200 ostatnich) |
+| GET | `/api/live` | zalogowany | Sygnały o zmianach w modułach (SSE); nie przedłuża sesji |
 
 Tabele: `core_migrations`, `core_audit`, `core_device`, `core_login_throttle`, `core_passkey`, `core_passkey_challenge`, `core_permission`, `core_session`, `core_settings`, `core_user`
 
 ## Moduły
 
-Brak zarejestrowanych modułów.
+### shopping: Zakupy
+
+Folder: `modules/shopping/`. Poziomy: read, write.
+
+| Metoda | Trasa | Poziom | Opis |
+|---|---|---|---|
+| GET | `/api/m/shopping/state` | read | Listy, pozycje i podpowiedzi |
+| POST | `/api/m/shopping/sync` | write | Zmiany z kolejki urządzenia; zwraca aktualny stan |
+
+Tabele: `shopping_history`, `shopping_item`, `shopping_list`, `shopping_op`
 
 ## Zdarzenia
 

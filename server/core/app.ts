@@ -8,6 +8,8 @@ import { createRouter, type Router } from './router.ts';
 import { createEventBus } from './events.ts';
 import { registerModules, type ServerModule } from './modules.ts';
 import { createHttpServer } from './http.ts';
+import { createLive } from './live.ts';
+import { allows, levelFor } from './permissions.ts';
 import { createAuth } from './auth/index.ts';
 
 export type App = {
@@ -27,7 +29,10 @@ export function createApp(config: Config, modules: readonly ServerModule[], now:
     const router = createRouter();
     const bus = createEventBus();
     const auth = createAuth({ db, now, router, origin: config.origin, manifests: modules.map((m) => m.manifest) });
-    registerModules(modules, { db, bus, router });
+    const live = createLive({ peek: auth.peek, canRead: (user, id) => allows(levelFor(db, user, id), 'read') });
+    router.add('GET', '/api/live', (req) => live.open(req.headers), { kind: 'user', passive: true },
+      'Sygnały o zmianach w modułach (SSE); nie przedłuża sesji');
+    registerModules(modules, { db, bus, router, live, now });
     const server = createHttpServer({ router, origin: config.origin, webDir: config.webDir, authorize: auth.authorize });
     return {
       db,
@@ -36,6 +41,7 @@ export function createApp(config: Config, modules: readonly ServerModule[], now:
       setupCode: auth.setupCode,
       close: () =>
         new Promise<void>((resolve) => {
+          live.close();
           server.close(() => {
             db.close();
             resolve();

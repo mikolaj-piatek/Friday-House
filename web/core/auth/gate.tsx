@@ -2,16 +2,21 @@
 import type { ComponentChildren } from 'preact';
 import { useCallback, useEffect, useState } from 'preact/hooks';
 import type { AuthState, PublicUser } from '../../../server/core/auth/contract.ts';
-import { ErrorState, Loading } from '../components.tsx';
+import { Loading } from '../components.tsx';
 import { http, setUnauthorizedHandler } from '../http.ts';
 import { errorText } from '../use-load.ts';
 import { PasskeyOffer } from './device.tsx';
 import { useIdleLock } from './idle.ts';
 import { LoginForm, SetupForm } from './login.tsx';
+import { clearOfflineData, OfflineGate } from './offline.tsx';
 import { PendingScreen } from './pending.tsx';
 import { SetPinForm, UnlockForm } from './pin.tsx';
 
 export type Session = { user: PublicUser; lock: () => void };
+
+// Short, because the saved offline data waits for this answer.
+const LOCK_TIMEOUT_MS = 4_000;
+const NO_ACCESS: readonly AuthState['stage'][] = ['setup', 'login', 'pending', 'expired', 'rejected', 'revoked'];
 
 export function AuthGate({ children }: { children: (session: Session) => ComponentChildren }) {
   const [state, setState] = useState<AuthState | null>(null);
@@ -32,25 +37,31 @@ export function AuthGate({ children }: { children: (session: Session) => Compone
   const lock = useCallback(() => {
     setState(null);
     setOffer(false);
-    void load(() => http.post('/api/auth/lock'));
+    return load(() => http.post('/api/auth/lock', {}, { timeoutMs: LOCK_TIMEOUT_MS }));
   }, [load]);
 
   useEffect(() => {
-    lock(); // opening the app always starts locked
+    void lock(); // opening the app always starts locked
     setUnauthorizedHandler(refresh);
     const restored = (e: PageTransitionEvent) => {
-      if (e.persisted) lock();
+      if (e.persisted) void lock();
     };
     window.addEventListener('pageshow', restored);
     return () => window.removeEventListener('pageshow', restored);
   }, [lock, refresh]);
+
+  // A device that lost its access must not keep showing saved data.
+  const stage = state?.stage;
+  useEffect(() => {
+    if (stage && NO_ACCESS.includes(stage)) clearOfflineData();
+  }, [stage]);
 
   const onPinSet = (next: AuthState) => {
     setOffer(next.stage === 'ready' && !next.passkey);
     setState(next);
   };
 
-  if (!state) return error ? <ErrorState message={error} onRetry={lock} /> : <Loading />;
+  if (!state) return error ? <OfflineGate message={error} onRetry={lock} /> : <Loading />;
   if (state.stage === 'ready' && state.user) {
     return (
       <Unlocked idleMinutes={state.idleMinutes} onIdle={lock}>

@@ -29,12 +29,12 @@ function currentSession(ctx: AuthContext, device: DeviceRow | undefined, token: 
   return row;
 }
 
-// Used for every guarded request; counts as activity and extends the session.
-export function authenticate(ctx: AuthContext, tokens: Tokens): Signed | null {
+// Used for every guarded request. With `extend` it counts as activity and prolongs the session.
+export function authenticate(ctx: AuthContext, tokens: Tokens, extend: boolean): Signed | null {
   const device = deviceByToken(ctx, tokens.device);
   const session = currentSession(ctx, device, tokens.session);
   if (!device || !session) return null;
-  if (session.last_seen_at <= iso(ctx, -TOUCH_EVERY_MS)) {
+  if (extend && session.last_seen_at <= iso(ctx, -TOUCH_EVERY_MS)) {
     ctx.db.run('UPDATE core_session SET last_seen_at = ? WHERE device_id = ?', iso(ctx), device.id);
     ctx.db.run('UPDATE core_device SET last_seen_at = ? WHERE id = ?', iso(ctx), device.id);
   }

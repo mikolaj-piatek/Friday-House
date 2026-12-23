@@ -186,6 +186,7 @@ Korzystają z niej auta, budżet, ubezpieczenie domu i przeglądy. Moduły nie p
 
 - Wiele list, pozycje z ilością i kategorią, odhaczanie, podpowiedzi z historii.
 - Zmiany widoczne na żywo u innych domowników.
+- Dodawanie głosem (etap 9): krótkie nagranie zamienia się w propozycje produktów, które użytkownik zatwierdza.
 - Działa bez zasięgu: dodawanie i odhaczanie trafia do kolejki w IndexedDB i synchronizuje się po powrocie. Operacje mają identyfikatory z klienta, więc powtórzenie nie tworzy duplikatów. Przy konflikcie wygrywa ostatnia zmiana danej pozycji.
 - Lista zapisana offline jest widoczna bez PIN-u tylko wtedy, gdy użytkownik włączy to w ustawieniach. Domyślnie wyłączone. Inne moduły nie zapisują danych offline.
 
@@ -239,6 +240,7 @@ Składa się z kafelków dostarczanych przez moduły w manifeście. Na górze: n
 ## 8. Interfejs
 
 - Najpierw telefon: nawigacja na dole, cele dotyku co najmniej 44 px. Tablet i komputer: nawigacja z boku i układ wielokolumnowy.
+- Każdy moduł ma własną ikonę i kolor, te same w nawigacji i na kafelku pulpitu (etap 3b). Administracja i blokada są oddzielone od modułów.
 - Jasny i ciemny motyw według systemu. Kolory, odstępy i rozmiary tylko przez zmienne CSS w jednym pliku.
 - Każdy ekran ma stan ładowania, pusty i błędu. Błędy mówią po polsku, co zrobić.
 - Obsługa klawiatury, widoczny fokus, etykiety pól, kontrast WCAG AA.
@@ -263,11 +265,13 @@ Jeden etap to jedna sesja i jedna gałąź. Po etapie: `npm run check` przechodz
 | 1 | Użytkownicy, urządzenia, akceptacja admina, PIN, blokada, uprawnienia, komendy ratunkowe | Testy pokrywają odrzucone, wygasłe i odebrane urządzenie, blokadę PIN-u i każdy poziom uprawnień |
 | 2 | WebAuthn, HTTPS, `DEPLOY.md` | Odcisk palca sprawdzony na prawdziwym telefonie przez użytkownika |
 | 3 | `shopping` z trybem offline, potem `ADD_MODULE.md` na jego podstawie | Zmiany z dwóch urządzeń offline łączą się bez duplikatów |
+| 3b | Wygląd: ikony i kolory modułów, kafelki na pulpicie, oddzielona administracja, wyraźna blokada (D26) | Na telefonie i komputerze każdy moduł ma ikonę i kafelek, a „Zablokuj” widać bez przewijania na każdym ekranie |
 | 4 | Przypomnienia, `vehicles`, `insurance`, `inspections` | Test z podstawionym zegarem potwierdza terminy, brak powtórek i nadrabianie po przerwie |
 | 5 | Połączenie z Home Assistant, `smarthome`, powiadomienia na telefon | Zerwane połączenie wraca samo, a encja spoza listy nie wychodzi z serwera |
 | 6 | `budget` ze źródłem ręcznym i `ha-entity` | Ta sama faktura nie powstaje dwa razy |
 | 7 | Pulpit, kopie zapasowe, przegląd bezpieczeństwa i dostępności | Odtworzenie z kopii sprawdzone na czystej instalacji |
 | 8 | Dostęp z internetu bez VPN | Nieznane urządzenie spoza domu nie dosięga logowania, a zaakceptowany telefon działa przez sieć komórkową |
+| 9 | Dodawanie zakupów głosem (D25), po etapie 5 | Nagranie „mleko, dwa chleby i masło” daje trzy pozycje do zatwierdzenia, a dźwięk nie opuszcza domu |
 
 Zasady pracy:
 

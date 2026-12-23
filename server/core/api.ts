@@ -8,4 +8,5 @@ export type { ModuleManifest, ModuleContext, ServerModule, RouteSpec, EventSpec,
 export type { PermissionLevel } from './permissions.ts';
 export type { PublicUser } from './auth/contract.ts';
 export { HttpError } from './router.ts';
+export { bodyObject, oneOf, text } from './validate.ts';
 export { log } from './log.ts';

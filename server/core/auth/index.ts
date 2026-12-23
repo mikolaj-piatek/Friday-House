@@ -25,6 +25,8 @@ export type AuthOptions = {
 export type Auth = {
   setupCode: string | null;
   authorize(guard: Guard, headers: RequestContext['headers']): PublicUser | null;
+  // The signed-in user, without extending the session.
+  peek(headers: RequestContext['headers']): PublicUser | null;
 };
 
 export function createAuth(opts: AuthOptions): Auth {
@@ -39,7 +41,9 @@ export function createAuth(opts: AuthOptions): Auth {
     setupCode,
     authorize(guard, headers) {
       if (guard.kind === 'public') return null;
-      const signed = authenticate(ctx, cookies.read(headers));
+      // Requests the app makes on its own (see web/core/http.ts) must not keep an idle session alive.
+      const passive = headers['x-background'] !== undefined || ('passive' in guard && guard.passive === true);
+      const signed = authenticate(ctx, cookies.read(headers), !passive);
       if (!signed) throw new HttpError(401, 'Zaloguj się, aby kontynuować.');
       const { user } = signed;
       if (guard.kind === 'admin' && user.role !== 'admin') {
@@ -50,5 +54,6 @@ export function createAuth(opts: AuthOptions): Auth {
       }
       return user;
     },
+    peek: (headers) => authenticate(ctx, cookies.read(headers), false)?.user ?? null,
   };
 }

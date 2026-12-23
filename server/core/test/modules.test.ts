@@ -27,7 +27,7 @@ function setup(mods: ServerModule[]) {
   const db = openDb(':memory:');
   const router = createRouter();
   const bus = createEventBus();
-  registerModules(mods, { db, bus, router });
+  registerModules(mods, { db, bus, router, live: { changed() {} }, now: Date.now });
   return { db, router, bus };
 }
 

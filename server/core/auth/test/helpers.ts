@@ -43,11 +43,13 @@ function demoModule(id: string): ServerModule {
   };
 }
 
-export async function startWorld() {
+const DEMO = [demoModule('alpha'), demoModule('beta')];
+
+export async function startWorld(modules: readonly ServerModule[] = DEMO) {
   let time = Date.parse('2026-01-10T10:00:00Z');
   const now = () => time;
   const config = loadConfig({ FH_DATA_DIR: mkdtempSync(path.join(tmpdir(), 'fh-auth-')), FH_ORIGIN: ORIGIN });
-  const app = createApp(config, [demoModule('alpha'), demoModule('beta')], now);
+  const app = createApp(config, modules, now);
   await new Promise<void>((r) => app.server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${(app.server.address() as AddressInfo).port}`;
 
@@ -115,7 +117,7 @@ export async function startWorld() {
   }
 
   return {
-    app, now, client, ok, admin, addUser, login, pending, approved,
+    app, base, now, client, ok, admin, addUser, login, pending, approved,
     advance: (minutes: number) => { time += minutes * 60_000; },
     close: () => app.close(),
   };
