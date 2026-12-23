@@ -43,3 +43,30 @@ Testy rdzenia w `server/core/test/`, modułu w `modules/<id>/test/`.
 Docker instalowany ze snapa (AppArmor) blokuje wtedy start kontenera (`exec ... operation not permitted`).
 Ochronę dają: użytkownik `node` zamiast roota, `cap_drop: ALL` i `read_only`. Przy Dockerze z oficjalnego
 repozytorium apt opcję można przywrócić w `docker-compose.yml`.
+
+## D10. Hasło na znanym urządzeniu wystarcza po blokadzie PIN-u
+„Ponowne pełne logowanie” po 5 błędnych PIN-ach to login i hasło na tym samym, zaakceptowanym
+urządzeniu, a potem nowy PIN. Bez ponownej akceptacji, bo jedyny admin zamknąłby się na zewnątrz.
+Ta sama droga służy do zmiany zapomnianego PIN-u. Okno na ustawienie PIN-u trwa 15 minut.
+
+## D11. Każde wczytanie aplikacji zaczyna się od blokady
+Przeglądarka nie odróżnia pewnie ponownego otwarcia od odświeżenia strony, więc oba kończą sesję
+na serwerze i wymagają PIN-u. Urządzenie ma najwyżej jedną sesję.
+
+## D12. Próby liczone przed sprawdzeniem hasła lub PIN-u
+`scrypt` działa asynchronicznie, więc równoległe próby mogłyby ominąć limit. Licznik rośnie przed
+sprawdzeniem i zeruje się po sukcesie. Opóźnienie hasła: od 3. błędu 5 s, potem podwajane do 15 min,
+osobno dla każdego loginu (także nieistniejącego, żeby nie zdradzać, które loginy istnieją).
+Skutek uboczny: ktoś w sieci domowej może celowo opóźnić czyjeś logowanie hasłem; PIN działa dalej.
+
+## D13. Kod pierwszego admina w logu
+Wyjątek od zasady „bez sekretów w logach”, wprost ze specyfikacji. Kod jest trzymany tylko w pamięci,
+zmienia się po restarcie i jest bezużyteczny, gdy istnieje administrator.
+
+## D14. Typy wspólne serwera i rdzenia frontendu w `server/core/auth/contract.ts`
+Tak jak `contract.ts` w module: same typy, bez importów, frontend używa ich przez `import type`.
+
+## D15. Dziennik bez odblokowań PIN-em
+Odblokowanie następuje wiele razy dziennie i zasłoniłoby ważne wpisy. Dziennik ma logowania hasłem,
+błędne hasła, blokady PIN-u, decyzje o urządzeniach oraz zmiany kont i uprawnień. Ostatnie użycie
+urządzenia widać na liście urządzeń. Próby z nieistniejącym loginem trafiają tylko do logu serwera.

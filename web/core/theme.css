@@ -15,10 +15,12 @@
   --color-focus: #1d5fb8;
 
   --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
   --font-size-sm: 0.875rem;
   --font-size-md: 1rem;
   --font-size-lg: 1.25rem;
   --font-size-xl: 1.5rem;
+  --font-size-code: 2.25rem;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -32,6 +34,7 @@
   --nav-height: 64px;
   --nav-side-width: 220px;
   --content-max: 1100px;
+  --auth-max: 420px;
   --breakpoint-wide: 840px; /* informative: media queries cannot read variables */
 }
 

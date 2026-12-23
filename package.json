@@ -8,6 +8,7 @@
   },
   "scripts": {
     "start": "node server/main.ts",
+    "admin": "node server/admin.ts",
     "dev:server": "node --watch server/main.ts",
     "dev:web": "vite",
     "build": "vite build",

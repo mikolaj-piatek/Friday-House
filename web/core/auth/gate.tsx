@@ -1,0 +1,87 @@
+// Shows the app only with an open session; otherwise the right sign-in screen.
+import type { ComponentChildren } from 'preact';
+import { useCallback, useEffect, useState } from 'preact/hooks';
+import type { AuthState, PublicUser } from '../../../server/core/auth/contract.ts';
+import { ErrorState, Loading } from '../components.tsx';
+import { http, setUnauthorizedHandler } from '../http.ts';
+import { errorText } from '../use-load.ts';
+import { useIdleLock } from './idle.ts';
+import { LoginForm, SetupForm } from './login.tsx';
+import { PendingScreen } from './pending.tsx';
+import { SetPinForm, UnlockForm } from './pin.tsx';
+
+export type Session = { user: PublicUser; lock: () => void };
+
+export function AuthGate({ children }: { children: (session: Session) => ComponentChildren }) {
+  const [state, setState] = useState<AuthState | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async (request: () => Promise<AuthState>) => {
+    try {
+      setState(await request());
+      setError(null);
+    } catch (err) {
+      setError(errorText(err));
+    }
+  }, []);
+
+  const refresh = useCallback(() => void load(() => http.get('/api/auth/state')), [load]);
+  // Hides the data first, then ends the session on the server.
+  const lock = useCallback(() => {
+    setState(null);
+    void load(() => http.post('/api/auth/lock'));
+  }, [load]);
+
+  useEffect(() => {
+    lock(); // opening the app always starts locked
+    setUnauthorizedHandler(refresh);
+    const restored = (e: PageTransitionEvent) => {
+      if (e.persisted) lock();
+    };
+    window.addEventListener('pageshow', restored);
+    return () => window.removeEventListener('pageshow', restored);
+  }, [lock, refresh]);
+
+  if (!state) return error ? <ErrorState message={error} onRetry={lock} /> : <Loading />;
+  if (state.stage === 'ready' && state.user) {
+    return (
+      <Unlocked idleMinutes={state.idleMinutes} onIdle={lock}>
+        {children({ user: state.user, lock })}
+      </Unlocked>
+    );
+  }
+  return (
+    <main class="auth">
+      <SignIn state={state} onState={setState} refresh={refresh} />
+    </main>
+  );
+}
+
+function Unlocked(props: { idleMinutes: number; onIdle: () => void; children: ComponentChildren }) {
+  useIdleLock(props.idleMinutes, props.onIdle);
+  return <>{props.children}</>;
+}
+
+const LOGIN_NOTES: Partial<Record<AuthState['stage'], string>> = {
+  expired: 'Prośba wygasła po 15 minutach. Zaloguj się jeszcze raz i poproś administratora o akceptację.',
+  rejected: 'Administrator odrzucił prośbę tego urządzenia. Jeśli to pomyłka, zaloguj się jeszcze raz.',
+  revoked: 'Dostęp tego urządzenia został odebrany. Aby go odzyskać, zaloguj się i poproś o akceptację.',
+  'pin-locked': 'Aby odblokować to urządzenie, zaloguj się hasłem i ustaw nowy PIN.',
+};
+
+type SignInProps = { state: AuthState; onState: (s: AuthState) => void; refresh: () => void };
+
+function SignIn({ state, onState, refresh }: SignInProps) {
+  const [usePassword, setUsePassword] = useState(false);
+  // Forget the choice once the stage changes (e.g. after a successful login).
+  useEffect(() => setUsePassword(false), [state.stage]);
+
+  if (state.stage === 'setup') return <SetupForm onState={onState} />;
+  if (state.stage === 'pending') return <PendingScreen state={state} onState={onState} />;
+  if (state.stage === 'set-pin') return <SetPinForm name={state.user?.name ?? ''} onState={onState} refresh={refresh} />;
+  if (state.stage === 'locked' && !usePassword) {
+    return <UnlockForm name={state.user?.name ?? ''} onState={onState} refresh={refresh} onForgot={() => setUsePassword(true)} />;
+  }
+  const back = state.stage === 'locked' ? () => setUsePassword(false) : undefined;
+  return <LoginForm note={LOGIN_NOTES[state.stage]} onState={onState} onBack={back} />;
+}

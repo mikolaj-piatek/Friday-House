@@ -8,6 +8,12 @@ export class ApiError extends Error {
   }
 }
 
+// The auth gate listens here: 401 means the session ended (idle, revoked, locked elsewhere).
+let onUnauthorized: () => void = () => {};
+export function setUnauthorizedHandler(handler: () => void): void {
+  onUnauthorized = handler;
+}
+
 const NETWORK_MESSAGE = 'Brak połączenia z serwerem. Sprawdź sieć lub VPN i spróbuj ponownie.';
 
 async function request<T>(method: string, url: string, body?: unknown): Promise<T> {
@@ -30,6 +36,7 @@ async function request<T>(method: string, url: string, body?: unknown): Promise<
     // Non-JSON response; handled below.
   }
   if (!res.ok) {
+    if (res.status === 401) onUnauthorized();
     const msg = data && typeof data === 'object' && 'error' in data && typeof data.error === 'string'
       ? data.error
       : 'Coś poszło nie tak. Spróbuj ponownie za chwilę.';

@@ -80,7 +80,7 @@ export function registerModules(list: readonly ServerModule[], deps: { db: Db; b
         const spec = m.routes.find((r) => r.method === method && r.path === path);
         if (!spec) throw new Error(`Module ${m.id}: route ${method} ${path} is not declared in manifest`);
         handled.add(`${method} ${path}`);
-        deps.router.add(method, moduleRoutePath(m.id, path), handler, { kind: 'module', moduleId: m.id, level: spec.level });
+        deps.router.add(method, moduleRoutePath(m.id, path), handler, { kind: 'module', moduleId: m.id, level: spec.level }, spec.summary);
       },
     };
     mod.register(ctx);

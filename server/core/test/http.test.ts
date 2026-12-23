@@ -52,7 +52,7 @@ test('/healthz answers without data and with security headers', async () => {
   assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
 });
 
-test('module routes are denied until auth exists', async () => {
+test('module routes are denied without a session', async () => {
   const res = await fetch(`${base}/api/m/demo/items`);
   assert.equal(res.status, 401);
   const body = (await res.json()) as { error: string };
