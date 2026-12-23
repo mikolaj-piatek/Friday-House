@@ -117,3 +117,13 @@ wyłączeniu, odebraniu dostępu (przy pierwszym połączeniu) i zalogowaniu inn
 ## D24. Testy modułów na prawdziwym serwerze
 Testy w `modules/<id>/test/` mogą importować `server/core/test/api.ts` (`startWorld`). Dzięki temu sprawdzają
 prawdziwe trasy, uprawnienia i zegar, bez atrap rdzenia i bez dostępu do reszty jego plików.
+
+## D25. Głos w zakupach rozpoznaje Home Assistant (propozycja do etapu 9)
+Prośba użytkownika, rozszerza specyfikację. Rozpoznawanie wbudowane w Chrome zwykle wysyła dźwięk do Google
+i działa różnie na iPhonie, a własny model w aplikacji to duża zależność. Home Assistant potrafi rozpoznawać
+mowę lokalnie, a połączenie z nim i tak powstaje w etapie 5. Ostateczny wybór po próbie jakości i szybkości na jego sprzęcie.
+
+## D26. Wygląd jako osobny etap 3b, przed kolejnymi modułami
+Prośba użytkownika. Etap 4 dodaje trzy moduły, więc ikony, kolory i kafelki robimy wcześniej, żeby ich potem nie
+przerabiać. „Zablokuj” zostaje blokadą: kończy sesję, a wraca się PIN-em. Pełne wylogowanie (urządzenie znów
+potrzebuje hasła i akceptacji) nie istnieje; dodamy je tylko, jeśli użytkownik o to poprosi.
