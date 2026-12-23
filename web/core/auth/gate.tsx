@@ -5,6 +5,7 @@ import type { AuthState, PublicUser } from '../../../server/core/auth/contract.t
 import { ErrorState, Loading } from '../components.tsx';
 import { http, setUnauthorizedHandler } from '../http.ts';
 import { errorText } from '../use-load.ts';
+import { PasskeyOffer } from './device.tsx';
 import { useIdleLock } from './idle.ts';
 import { LoginForm, SetupForm } from './login.tsx';
 import { PendingScreen } from './pending.tsx';
@@ -15,6 +16,7 @@ export type Session = { user: PublicUser; lock: () => void };
 export function AuthGate({ children }: { children: (session: Session) => ComponentChildren }) {
   const [state, setState] = useState<AuthState | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [offer, setOffer] = useState(false); // fingerprint offer, right after setting a PIN
 
   const load = useCallback(async (request: () => Promise<AuthState>) => {
     try {
@@ -29,6 +31,7 @@ export function AuthGate({ children }: { children: (session: Session) => Compone
   // Hides the data first, then ends the session on the server.
   const lock = useCallback(() => {
     setState(null);
+    setOffer(false);
     void load(() => http.post('/api/auth/lock'));
   }, [load]);
 
@@ -42,17 +45,28 @@ export function AuthGate({ children }: { children: (session: Session) => Compone
     return () => window.removeEventListener('pageshow', restored);
   }, [lock, refresh]);
 
+  const onPinSet = (next: AuthState) => {
+    setOffer(next.stage === 'ready' && !next.passkey);
+    setState(next);
+  };
+
   if (!state) return error ? <ErrorState message={error} onRetry={lock} /> : <Loading />;
   if (state.stage === 'ready' && state.user) {
     return (
       <Unlocked idleMinutes={state.idleMinutes} onIdle={lock}>
-        {children({ user: state.user, lock })}
+        {offer ? (
+          <main class="auth">
+            <PasskeyOffer onDone={() => setOffer(false)} />
+          </main>
+        ) : (
+          children({ user: state.user, lock })
+        )}
       </Unlocked>
     );
   }
   return (
     <main class="auth">
-      <SignIn state={state} onState={setState} refresh={refresh} />
+      <SignIn state={state} onState={setState} onPinSet={onPinSet} refresh={refresh} />
     </main>
   );
 }
@@ -69,18 +83,26 @@ const LOGIN_NOTES: Partial<Record<AuthState['stage'], string>> = {
   'pin-locked': 'Aby odblokować to urządzenie, zaloguj się hasłem i ustaw nowy PIN.',
 };
 
-type SignInProps = { state: AuthState; onState: (s: AuthState) => void; refresh: () => void };
+type SignInProps = { state: AuthState; onState: (s: AuthState) => void; onPinSet: (s: AuthState) => void; refresh: () => void };
 
-function SignIn({ state, onState, refresh }: SignInProps) {
+function SignIn({ state, onState, onPinSet, refresh }: SignInProps) {
   const [usePassword, setUsePassword] = useState(false);
   // Forget the choice once the stage changes (e.g. after a successful login).
   useEffect(() => setUsePassword(false), [state.stage]);
 
   if (state.stage === 'setup') return <SetupForm onState={onState} />;
   if (state.stage === 'pending') return <PendingScreen state={state} onState={onState} />;
-  if (state.stage === 'set-pin') return <SetPinForm name={state.user?.name ?? ''} onState={onState} refresh={refresh} />;
+  if (state.stage === 'set-pin') return <SetPinForm name={state.user?.name ?? ''} onState={onPinSet} refresh={refresh} />;
   if (state.stage === 'locked' && !usePassword) {
-    return <UnlockForm name={state.user?.name ?? ''} onState={onState} refresh={refresh} onForgot={() => setUsePassword(true)} />;
+    return (
+      <UnlockForm
+        name={state.user?.name ?? ''}
+        passkey={state.passkey === true}
+        onState={onState}
+        refresh={refresh}
+        onForgot={() => setUsePassword(true)}
+      />
+    );
   }
   const back = state.stage === 'locked' ? () => setUsePassword(false) : undefined;
   return <LoginForm note={LOGIN_NOTES[state.stage]} onState={onState} onBack={back} />;

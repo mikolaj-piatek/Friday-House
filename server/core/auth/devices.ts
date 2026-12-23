@@ -16,12 +16,14 @@ export type DeviceRow = {
   pin_hash: string | null;
   pin_failures: number;
   last_seen_at: string | null;
+  has_passkey: 0 | 1;
   user_name: string;
   user_role: Role;
 };
 
 const SELECT = `SELECT d.id, d.user_id, d.name, d.status, d.code, d.requested_at, d.expires_at, d.pin_setup_until,
-    d.pin_hash, d.pin_failures, d.last_seen_at, u.name AS user_name, u.role AS user_role
+    d.pin_hash, d.pin_failures, d.last_seen_at, u.name AS user_name, u.role AS user_role,
+    EXISTS (SELECT 1 FROM core_passkey p WHERE p.device_id = d.id) AS has_passkey
   FROM core_device d JOIN core_user u ON u.id = d.user_id`;
 
 export function deviceByToken(ctx: AuthContext, token: string | undefined): DeviceRow | undefined {
@@ -83,6 +85,7 @@ export function revokeDevice(ctx: AuthContext, id: number, actor: string): void 
     const device = getDevice(ctx, id);
     if (device.status !== 'approved') throw new HttpError(409, 'To urządzenie nie ma już dostępu. Odśwież listę.');
     endSession(ctx, id);
+    ctx.db.run('DELETE FROM core_passkey WHERE device_id = ?', id);
     ctx.db.run(
       "UPDATE core_device SET status = 'revoked', pin_hash = NULL, pin_setup_until = NULL WHERE id = ?",
       id,

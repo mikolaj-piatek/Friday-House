@@ -70,3 +70,30 @@ Tak jak `contract.ts` w module: same typy, bez importów, frontend używa ich pr
 Odblokowanie następuje wiele razy dziennie i zasłoniłoby ważne wpisy. Dziennik ma logowania hasłem,
 błędne hasła, blokady PIN-u, decyzje o urządzeniach oraz zmiany kont i uprawnień. Ostatnie użycie
 urządzenia widać na liście urządzeń. Próby z nieistniejącym loginem trafiają tylko do logu serwera.
+
+## D16. Odcisk palca jest związany z urządzeniem i nie zastępuje PIN-u
+Jeden klucz WebAuthn na urządzenie, ważny tylko z jego tajnym tokenem, więc kopia klucza z chmury
+(np. pęk kluczy iCloud) nie wystarcza gdzie indziej. 5 błędnych PIN-ów blokuje też odcisk. Włączenie
+wymaga otwartej sesji, bez ponownego PIN-u. Identyfikator użytkownika w kluczu jest losowy: stały
+pozwoliłby drugiemu urządzeniu tej samej osoby nadpisać klucz pierwszego w synchronizowanym pęku.
+
+## D17. Przeglądarkowa część WebAuthn bez biblioteki
+`@simplewebauthn/browser` nie jest na liście zależności. Zamiana base64url i dwa wywołania
+`navigator.credentials` to jeden plik (`web/core/auth/webauthn.ts`). Okno systemowe otwiera się dopiero
+po dotknięciu przycisku, bo Safari wymaga gestu, a okno po każdej blokadzie byłoby uciążliwe.
+
+## D18. Własny obraz Caddy z wtyczką Cloudflare
+DNS-01 wymaga wtyczki dostawcy, której oficjalny obraz nie ma. Wersje Caddy i wtyczki są przypięte
+w `deploy/caddy/Dockerfile`. `FH_TLS` wybiera plik `tls-<nazwa>.caddy`, więc inny dostawca to jeden
+nowy plik i jedna zmieniona linia. Token DNS dostaje tylko kontener `proxy`, nie aplikacja.
+
+## D19. Docelowo dostęp z internetu bez VPN, ale dopiero w etapie 8
+Decyzja użytkownika, zmienia pierwotną specyfikację. Do etapu 8 obowiązuje sieć lokalna lub VPN.
+Proponowana zasada: z internetu działają tylko urządzenia zaakceptowane wcześniej, a nowe dodaje się
+w domu. Domena zostaje ta sama, więc PIN-y i odciski palców przetrwają zmianę. Drogę wejścia
+(przekierowanie portu 443 albo tunel) wybieramy w etapie 8, bo zależy od łącza.
+
+## D20. W trakcie budowy testujemy tylko lokalnie
+Bez domeny, serwera i certyfikatu. Przeglądarki traktują `http://localhost` jak bezpieczny adres, więc
+działają tam ciasteczka `Secure`, WebAuthn i service worker. Telefon z Androidem dostaje `localhost`
+przez USB (`adb reverse`). iPhone i certyfikat czekają na wdrożenie; nie blokują kolejnych etapów.

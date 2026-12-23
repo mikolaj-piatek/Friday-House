@@ -7,12 +7,13 @@ ten plik zaktualizowany, commit, krótkie podsumowanie i stop. Szczegóły w `do
 |---|---|---|---|
 | 0 | Szkielet, `CLAUDE.md`, dokumenty, skrypty kontrolne, baza z migracjami, pusta PWA, Docker | `npm run check` przechodzi, a celowe złamanie granicy modułu je przerywa | zrobiony |
 | 1 | Użytkownicy, urządzenia, akceptacja admina, PIN, blokada, uprawnienia, komendy ratunkowe | Testy pokrywają odrzucone, wygasłe i odebrane urządzenie, blokadę PIN-u i każdy poziom uprawnień | zrobiony |
-| 2 | WebAuthn, HTTPS, `DEPLOY.md` | Odcisk palca sprawdzony na prawdziwym telefonie przez użytkownika | do zrobienia |
+| 2 | WebAuthn, HTTPS, `DEPLOY.md` | Odcisk palca sprawdzony na prawdziwym telefonie przez użytkownika | kod gotowy, czeka na test na telefonie |
 | 3 | `shopping` z trybem offline, potem `ADD_MODULE.md` na jego podstawie | Zmiany z dwóch urządzeń offline łączą się bez duplikatów | do zrobienia |
 | 4 | Przypomnienia, `vehicles`, `insurance`, `inspections` | Test z podstawionym zegarem potwierdza terminy, brak powtórek i nadrabianie po przerwie | do zrobienia |
 | 5 | Połączenie z Home Assistant, `smarthome`, powiadomienia na telefon | Zerwane połączenie wraca samo, a encja spoza listy nie wychodzi z serwera | do zrobienia |
 | 6 | `budget` ze źródłem ręcznym i `ha-entity` | Ta sama faktura nie powstaje dwa razy | do zrobienia |
 | 7 | Pulpit, kopie zapasowe, przegląd bezpieczeństwa i dostępności | Odtworzenie z kopii sprawdzone na czystej instalacji | do zrobienia |
+| 8 | Dostęp z internetu bez VPN (D19) | Nieznane urządzenie spoza domu nie dosięga logowania, a zaakceptowany telefon działa przez sieć komórkową | do zrobienia |
 
 ## Etap 0: co powstało
 
@@ -22,7 +23,7 @@ ten plik zaktualizowany, commit, krótkie podsumowanie i stop. Szczegóły w `do
 - Frontend: pusta PWA (Preact), powłoka z nawigacją dolną/boczną, motyw jasny/ciemny,
   komponenty stanów, service worker z buforem samej powłoki, manifest i ikony.
 - Skrypty: `scripts/check-boundaries.ts`, `scripts/generate-map.ts` (+ testy na atrapach repo).
-- Docker: `Dockerfile`, `docker-compose.yml` (aplikacja + Caddy), `Caddyfile`.
+- Docker: `Dockerfile`, `docker-compose.yml` (aplikacja + Caddy).
 
 ## Etap 1: co powstało
 
@@ -32,17 +33,25 @@ ten plik zaktualizowany, commit, krótkie podsumowanie i stop. Szczegóły w `do
   `web/core/admin/` (urządzenia, domownicy, dziennik), nawigacja z `/api/modules`.
 - Moduł dostaje `req.user` w trasach i `level` w ekranie. Trasy rdzenia w `MAP.md` pochodzą z routera.
 
+## Etap 2: co powstało
+
+- Serwer: `server/core/auth/passkeys.ts` i `passkey-routes.ts` (WebAuthn, ta sama sesja i blokada
+  co PIN), migracja `003_passkey.sql`, zależność `@simplewebauthn/server`.
+- Frontend: `web/core/auth/webauthn.ts` i `device.tsx` (propozycja po ustawieniu PIN-u, ekran
+  „To urządzenie”), przycisk na ekranie blokady.
+- HTTPS: `deploy/caddy/` (własny obraz Caddy z DNS-01 dla Cloudflare albo własny urząd), `docs/DEPLOY.md`.
+
 ## Wskazówki dla następnych etapów
 
-- Etap 2: logowanie biometrią dopisz obok `unlock` w `server/core/auth/sessions.ts` (ta sama sesja
-  i blokada); ekran w `web/core/auth/pin.tsx`. Przeczytaj `server/core/auth/CLAUDE.md`.
-- Etap 2: `Caddyfile` ma teraz `tls internal`; docelowo DNS-01 (potrzebny obraz Caddy
-  z wtyczką DNS dostawcy). Uzupełnij `docs/DEPLOY.md`.
 - Etap 3: walidatory z `server/core/validate.ts` nie są jeszcze w `server/core/api.ts`; wyeksportuj
   te, których potrzebuje moduł. Zmiany na żywo (SSE) nie mogą same przedłużać sesji i muszą się
   zamknąć po blokadzie lub odebraniu dostępu.
 - Etap 3: `docs/ADD_MODULE.md` jest szkicem; przepisz go na podstawie `modules/shopping/`.
 - Etap 7: kopie zapasowe (`VACUUM INTO` przez `server/core/db.ts`).
+- Etap 8: dziś serwer nie zna adresu klienta (`http.ts`), a opóźnienie hasła działa na login (D12), więc
+  z internetu każdy mógłby blokować czyjeś logowanie. Potrzebne: adres klienta od zaufanego proxy,
+  dodawanie urządzeń tylko z sieci domowej, limity żądań na adres, wybór drogi wejścia.
+  Komunikat sieciowy w `web/core/http.ts` wspomina o VPN.
 
 ## Do sprawdzenia przez użytkownika (etap 0)
 
@@ -55,6 +64,17 @@ ten plik zaktualizowany, commit, krótkie podsumowanie i stop. Szczegóły w `do
 
 - Na prawdziwym telefonie: klawiatura numeryczna przy PIN-ie, blokada po powrocie z tła.
 - Komendy ratunkowe w kontenerze (`docker compose exec app node server/admin.ts ...`).
+
+## Do sprawdzenia przez użytkownika (etap 2)
+
+Sprawdzone automatycznie: testy z programowym kluczem i pełny przepływ w Chrome z wirtualnym
+czytnikiem. Zostało:
+
+- Teraz, lokalnie: „Testy lokalne” w `docs/DEPLOY.md` (komputer, telefon z Androidem przez USB).
+- Dopiero przy wdrożeniu na serwer: budowa obrazu `proxy`, `caddy validate` i certyfikat Let's Encrypt (nieuruchamiane; kroki w `docs/DEPLOY.md`).
+- Na prawdziwym telefonie (Android już przez USB): włączenie odcisku palca lub twarzy, odblokowanie, anulowanie okna
+  systemowego i powrót do PIN-u, a po wdrożeniu także działanie z ekranu głównego.
+- Po udanym teście zmień stan etapu 2 na „zrobiony”.
 
 ## Później
 

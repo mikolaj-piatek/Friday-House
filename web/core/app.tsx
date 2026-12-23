@@ -1,6 +1,7 @@
 // App shell: navigation (bottom on phones, side on wide screens) and module screens.
 import type { ModuleInfo } from '../../server/core/auth/contract.ts';
 import { AdminScreen, isAdminPath } from './admin/index.tsx';
+import { DeviceScreen } from './auth/device.tsx';
 import type { Session } from './auth/gate.tsx';
 import { usePath, Link } from './nav.tsx';
 import { Screen, Empty, ErrorState, Loading } from './components.tsx';
@@ -45,6 +46,7 @@ function NotFound() {
 
 function Content({ path, modules, isAdmin }: { path: string; modules: ModuleInfo[]; isAdmin: boolean }) {
   if (path === '/') return <Dashboard modules={modules} />;
+  if (path === '/device') return <DeviceScreen />;
   if (isAdmin && isAdminPath(path)) return <AdminScreen path={path} />;
   const m = /^\/m\/([a-z0-9]+)(\/.*)?$/.exec(path);
   const info = m ? modules.find((x) => x.id === m[1]) : undefined;
@@ -76,6 +78,9 @@ export function App({ session }: { session: Session }) {
             Administracja
           </Link>
         )}
+        <Link href="/device" current={path === '/device'}>
+          Urządzenie
+        </Link>
         <button type="button" onClick={session.lock}>
           Zablokuj
         </button>

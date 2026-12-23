@@ -13,23 +13,26 @@ W bazie są tylko ich skróty. Rolę i uprawnienia czytamy z bazy przy każdym �
 | `login.ts` | pierwszy admin, hasło z opóźnieniem, prośba o dostęp |
 | `devices.ts` | akceptacja, odrzucenie, odebranie, lista |
 | `sessions.ts` | etap urządzenia (`describeState`), PIN, odblokowanie, sesja |
+| `passkeys.ts`, `passkey-routes.ts` | odcisk palca lub twarz (WebAuthn): włączenie, wyłączenie, odblokowanie |
 | `users.ts` | konta, role, hasła, ochrona ostatniego admina |
 | `routes.ts`, `admin-routes.ts`, `input.ts` | trasy i walidacja pól |
 | `crypto.ts`, `cookies.ts` | scrypt, tokeny, kody, ciasteczka |
 | `../permissions.ts` | poziomy modułów (`none`, `read`, `write`) |
 | `../../admin.ts` | komendy ratunkowe |
 
-Ekrany: `web/core/auth/` i `web/core/admin/`. Trasy: `docs/MAP.md`. Powody: D10-D15 w `docs/DECISIONS.md`.
+Ekrany: `web/core/auth/` i `web/core/admin/`. Trasy: `docs/MAP.md`. Powody: D10-D17 w `docs/DECISIONS.md`.
 
-Tabele: `core_user`, `core_permission`, `core_device`, `core_session`, `core_login_throttle`, `core_audit`.
+Tabele: `core_user`, `core_permission`, `core_device`, `core_session`, `core_login_throttle`, `core_audit`,
+`core_passkey`, `core_passkey_challenge`.
 
 ## Etapy urządzenia
 
 `login` → `pending` (15 min, potem `expired`; albo `rejected`) → `set-pin` (15 min) → `ready` ⇄ `locked`.
-5 błędnych PIN-ów: `pin-locked`, wyjście przez hasło i nowy PIN. Odebranie: `revoked`.
+5 błędnych PIN-ów: `pin-locked`, wyjście przez hasło i nowy PIN (blokuje też odcisk palca). Odebranie: `revoked`.
 
 ## Pułapki
 
+- Wyzwanie WebAuthn jest jednorazowe: kasuj je przed sprawdzeniem odpowiedzi.
 - `scrypt` jest asynchroniczny. Próbę licz przed nim, a po nim sprawdź stan w bazie jeszcze raz
   (urządzenie mogło zostać odebrane, hasło zmienione).
 - Każda trasa ze strażnikiem przedłuża sesję. Odpytywanie w tle musi używać `GET /api/auth/state`
@@ -43,3 +46,4 @@ Tabele: `core_user`, `core_permission`, `core_device`, `core_session`, `core_log
 ## Testy
 
 `test/helpers.ts` uruchamia prawdziwy serwer z podstawionym zegarem (`w.advance(minuty)`).
+`test/authenticator.ts` to programowy czytnik linii papilarnych.

@@ -54,10 +54,11 @@ export function describeState(ctx: AuthContext, tokens: Tokens): AuthState {
   const user = publicUser(d);
   if (d.pin_setup_until && d.pin_setup_until > iso(ctx)) return { stage: 'set-pin', idleMinutes, user };
   if (!d.pin_hash || d.pin_failures >= MAX_PIN_FAILURES) return { stage: 'pin-locked', idleMinutes, user };
-  return { stage: currentSession(ctx, d, tokens.session) ? 'ready' : 'locked', idleMinutes, user };
+  const stage = currentSession(ctx, d, tokens.session) ? 'ready' : 'locked';
+  return { stage, idleMinutes, user, passkey: d.has_passkey === 1 };
 }
 
-function startSession(ctx: AuthContext, deviceId: number): string {
+export function startSession(ctx: AuthContext, deviceId: number): string {
   const token = newToken();
   endSession(ctx, deviceId);
   ctx.db.run(
@@ -71,7 +72,7 @@ function startSession(ctx: AuthContext, deviceId: number): string {
   return token;
 }
 
-function approvedDevice(ctx: AuthContext, tokens: Tokens): DeviceRow {
+export function approvedDevice(ctx: AuthContext, tokens: Tokens): DeviceRow {
   const device = deviceByToken(ctx, tokens.device);
   if (device?.status !== 'approved') throw new HttpError(401, 'To urządzenie nie ma dostępu. Zaloguj się hasłem.');
   return device;
