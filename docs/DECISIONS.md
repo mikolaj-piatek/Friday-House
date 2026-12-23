@@ -86,3 +86,14 @@ po dotknięciu przycisku, bo Safari wymaga gestu, a okno po każdej blokadzie by
 DNS-01 wymaga wtyczki dostawcy, której oficjalny obraz nie ma. Wersje Caddy i wtyczki są przypięte
 w `deploy/caddy/Dockerfile`. `FH_TLS` wybiera plik `tls-<nazwa>.caddy`, więc inny dostawca to jeden
 nowy plik i jedna zmieniona linia. Token DNS dostaje tylko kontener `proxy`, nie aplikacja.
+
+## D19. Docelowo dostęp z internetu bez VPN, ale dopiero w etapie 8
+Decyzja użytkownika, zmienia pierwotną specyfikację. Do etapu 8 obowiązuje sieć lokalna lub VPN.
+Proponowana zasada: z internetu działają tylko urządzenia zaakceptowane wcześniej, a nowe dodaje się
+w domu. Domena zostaje ta sama, więc PIN-y i odciski palców przetrwają zmianę. Drogę wejścia
+(przekierowanie portu 443 albo tunel) wybieramy w etapie 8, bo zależy od łącza.
+
+## D20. W trakcie budowy testujemy tylko lokalnie
+Bez domeny, serwera i certyfikatu. Przeglądarki traktują `http://localhost` jak bezpieczny adres, więc
+działają tam ciasteczka `Secure`, WebAuthn i service worker. Telefon z Androidem dostaje `localhost`
+przez USB (`adb reverse`). iPhone i certyfikat czekają na wdrożenie; nie blokują kolejnych etapów.

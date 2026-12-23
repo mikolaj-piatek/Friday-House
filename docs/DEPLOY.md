@@ -4,25 +4,43 @@
 
 ## Zasady
 
-- Aplikacja działa tylko w sieci lokalnej. Nie wystawiaj jej do internetu. Dostęp spoza domu:
-  VPN (WireGuard lub Tailscale).
+- Na razie aplikacja działa tylko w sieci lokalnej, a spoza domu przez VPN. Nie wystawiaj jej do
+  internetu przed etapem 8, który doda potrzebne zabezpieczenia (D19 w `docs/DECISIONS.md`).
 - HTTPS jest konieczne także w domu (odcisk palca, tryb offline). Potrzebna jest nazwa domenowa,
   bo odcisk palca nie działa na samym adresie IP.
 - **Wybierz domenę raz.** Po jej zmianie każde urządzenie jest dla aplikacji nowe: trzeba się na nim
   zalogować, dostać akceptację, ustawić PIN i ponownie włączyć odcisk palca. Jeśli wszyscy
   administratorzy stracą przez to dostęp, użyj `approve-device` (niżej).
 
-## Uruchomienie lokalne (deweloperskie)
+## Testy lokalne
+
+Na czas budowy aplikacji to wystarczy. Domena, certyfikat, `.env` i Docker nie są potrzebne.
 
 ```
 npm ci
 npm run build
-FH_ORIGIN=http://localhost:3000 npm start
+npm start
 ```
 
-Tryb deweloperski: `FH_ORIGIN=http://localhost:5173 npm run dev:server` i w drugim terminalu
-`npm run dev:web` (adres musi być zgodny z tym w przeglądarce, inaczej zapisy są odrzucane).
-Ciasteczka są `Secure`, więc bez HTTPS logowanie działa tylko pod `localhost`.
+Otwórz `http://localhost:3000` (nie `127.0.0.1` ani adres IP komputera: logowanie i odcisk palca
+działają bez HTTPS tylko pod `localhost`). Kod pierwszego administratora jest w terminalu.
+Baza powstaje w `./data`.
+
+**Telefon z Androidem przez USB:** włącz na nim debugowanie USB, podłącz go i uruchom:
+
+```
+adb reverse tcp:3000 tcp:3000
+```
+
+Potem w Chrome na telefonie otwórz `http://localhost:3000`. Polecenie powtórz po odłączeniu kabla.
+iPhone nie ma takiej możliwości, sprawdzisz go dopiero po wdrożeniu z HTTPS.
+
+**Komputer bez czytnika:** w Chrome otwórz narzędzia deweloperskie → More tools → WebAuthn, włącz
+wirtualne środowisko i dodaj klucz `ctap2` / `internal` z obsługą „user verification”.
+
+**Praca nad kodem:** `FH_ORIGIN=http://localhost:5173 npm run dev:server` i w drugim terminalu
+`npm run dev:web`, adres `http://localhost:5173`. `FH_ORIGIN` musi być zgodny z adresem
+w przeglądarce, inaczej zapisy są odrzucane.
 
 ## Docker Compose
 
@@ -95,7 +113,7 @@ Odcisk palca lub twarz włączysz i wyłączysz później na ekranie „Urządze
 
 ## Dostęp spoza domu
 
-Tylko przez VPN. Nie ustawiaj przekierowania portów na aplikację.
+Do etapu 8 tylko przez VPN. Nie ustawiaj jeszcze przekierowania portów na aplikację.
 
 - **Tailscale**: zainstaluj na serwerze i telefonach. Na serwerze włącz trasę do jego domowego
   adresu (`tailscale up --advertise-routes=192.168.1.10/32`, wymaga włączonego przekazywania IP),

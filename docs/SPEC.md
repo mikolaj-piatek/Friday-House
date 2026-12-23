@@ -246,7 +246,7 @@ Składa się z kafelków dostarczanych przez moduły w manifeście. Na górze: n
 
 ## 9. Sieć i uruchomienie
 
-- Aplikacja jest dostępna w sieci lokalnej. Nie wystawiaj jej do internetu i nie opisuj przekierowania portów. Dostęp spoza domu: VPN, np. WireGuard lub Tailscale.
+- Do etapu 8 aplikacja jest dostępna tylko w sieci lokalnej (ewentualnie przez VPN) i nie wolno wystawiać jej do internetu. Docelowo domownicy korzystają z niej spoza domu bez VPN, po zabezpieczeniach z etapu 8 (decyzja użytkownika, D19 w `docs/DECISIONS.md`).
 - HTTPS jest konieczne także w domu: bez niego przeglądarka nie pozwoli na odcisk palca ani tryb offline. Potrzebna jest nazwa domenowa, bo WebAuthn nie działa na samym adresie IP.
 - Zalecany wariant w `docs/DEPLOY.md`: własna domena wskazująca na lokalny adres serwera i certyfikat Let's Encrypt przez DNS-01, który nie wymaga otwierania portów. Wariant zapasowy: własny urząd certyfikacji zainstalowany na urządzeniach, z uwagą, że biometrię trzeba wtedy sprawdzić na każdym modelu telefonu.
 - Domeny nie zmienia się bez konsekwencji: odciski palców są z nią związane i po zmianie trzeba je zarejestrować ponownie.
@@ -267,6 +267,7 @@ Jeden etap to jedna sesja i jedna gałąź. Po etapie: `npm run check` przechodz
 | 5 | Połączenie z Home Assistant, `smarthome`, powiadomienia na telefon | Zerwane połączenie wraca samo, a encja spoza listy nie wychodzi z serwera |
 | 6 | `budget` ze źródłem ręcznym i `ha-entity` | Ta sama faktura nie powstaje dwa razy |
 | 7 | Pulpit, kopie zapasowe, przegląd bezpieczeństwa i dostępności | Odtworzenie z kopii sprawdzone na czystej instalacji |
+| 8 | Dostęp z internetu bez VPN | Nieznane urządzenie spoza domu nie dosięga logowania, a zaakceptowany telefon działa przez sieć komórkową |
 
 Zasady pracy:
 

@@ -13,6 +13,7 @@ ten plik zaktualizowany, commit, krótkie podsumowanie i stop. Szczegóły w `do
 | 5 | Połączenie z Home Assistant, `smarthome`, powiadomienia na telefon | Zerwane połączenie wraca samo, a encja spoza listy nie wychodzi z serwera | do zrobienia |
 | 6 | `budget` ze źródłem ręcznym i `ha-entity` | Ta sama faktura nie powstaje dwa razy | do zrobienia |
 | 7 | Pulpit, kopie zapasowe, przegląd bezpieczeństwa i dostępności | Odtworzenie z kopii sprawdzone na czystej instalacji | do zrobienia |
+| 8 | Dostęp z internetu bez VPN (D19) | Nieznane urządzenie spoza domu nie dosięga logowania, a zaakceptowany telefon działa przez sieć komórkową | do zrobienia |
 
 ## Etap 0: co powstało
 
@@ -47,6 +48,10 @@ ten plik zaktualizowany, commit, krótkie podsumowanie i stop. Szczegóły w `do
   zamknąć po blokadzie lub odebraniu dostępu.
 - Etap 3: `docs/ADD_MODULE.md` jest szkicem; przepisz go na podstawie `modules/shopping/`.
 - Etap 7: kopie zapasowe (`VACUUM INTO` przez `server/core/db.ts`).
+- Etap 8: dziś serwer nie zna adresu klienta (`http.ts`), a opóźnienie hasła działa na login (D12), więc
+  z internetu każdy mógłby blokować czyjeś logowanie. Potrzebne: adres klienta od zaufanego proxy,
+  dodawanie urządzeń tylko z sieci domowej, limity żądań na adres, wybór drogi wejścia.
+  Komunikat sieciowy w `web/core/http.ts` wspomina o VPN.
 
 ## Do sprawdzenia przez użytkownika (etap 0)
 
@@ -65,9 +70,10 @@ ten plik zaktualizowany, commit, krótkie podsumowanie i stop. Szczegóły w `do
 Sprawdzone automatycznie: testy z programowym kluczem i pełny przepływ w Chrome z wirtualnym
 czytnikiem. Zostało:
 
-- Budowa obrazu `proxy`, `caddy validate` i certyfikat Let's Encrypt (nieuruchamiane; kroki w `docs/DEPLOY.md`).
-- Na prawdziwym telefonie: włączenie odcisku palca lub twarzy, odblokowanie, anulowanie okna
-  systemowego i powrót do PIN-u, działanie po dodaniu aplikacji do ekranu głównego.
+- Teraz, lokalnie: „Testy lokalne” w `docs/DEPLOY.md` (komputer, telefon z Androidem przez USB).
+- Dopiero przy wdrożeniu na serwer: budowa obrazu `proxy`, `caddy validate` i certyfikat Let's Encrypt (nieuruchamiane; kroki w `docs/DEPLOY.md`).
+- Na prawdziwym telefonie (Android już przez USB): włączenie odcisku palca lub twarzy, odblokowanie, anulowanie okna
+  systemowego i powrót do PIN-u, a po wdrożeniu także działanie z ekranu głównego.
 - Po udanym teście zmień stan etapu 2 na „zrobiony”.
 
 ## Później
